@@ -34,7 +34,10 @@ export const inputs = {
     name: z.string().optional(),
     cuisine: z.string().optional(),
   }),
-  get_menu: filters.extend({ restaurant_id: z.string().regex(/^R\d{3}$/) }),
+  get_menu: filters.extend({
+    replace_dish_id: item.optional(),
+    restaurant_id: z.string().regex(/^R\d{3}$/),
+  }),
   add_to_cart: z.strictObject({
     dish_id: item,
     quantity: quantity.optional(),
@@ -59,6 +62,7 @@ const meal = dish.extend({ eta_minutes: positive });
 const cart = z.object({
   revision,
   restaurant_id: z.string().nullable(),
+  restaurant_name: z.string().nullable().optional(),
   lines: z.array(z.object({ dish: meal, quantity })),
   total: z.int(),
   eta_minutes: positive.nullable(),

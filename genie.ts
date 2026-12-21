@@ -30,6 +30,7 @@ type Call = <K extends Tool>(
   args?: Record<string, unknown>,
 ) => Promise<z.infer<(typeof outputs)[K]>>;
 const summary = (cart: Cart) =>
+  (cart.restaurant_name ? cart.restaurant_name + " · " : "") +
   cart.lines.map((l) => l.quantity + " × " + l.dish.name).join(", ") +
   " · ₹" +
   cart.total +
@@ -173,6 +174,7 @@ async function respond(
         return "That dish is already at the lowest spice level.";
       const menu = await call("get_menu", {
         restaurant_id: dish.restaurant_id,
+        replace_dish_id: dish.id,
         max_spice: dish.spice_level - 1,
         quantity,
       });
@@ -181,6 +183,7 @@ async function respond(
         return "I couldn’t find a milder match in this kitchen within your limits.";
       return change({
         mode: "swap",
+        constraints: { max_spice: dish.spice_level - 1 },
         replace_dish_id: dish.id,
         dish_id: replacement.id,
         quantity,
@@ -197,18 +200,20 @@ async function respond(
     });
   }
   state.options = undefined;
+  if (/^(something nice|anything|surprise me|hi|hello)$/.test(text))
+    return "What kind of food are you in the mood for?";
   const parsed = parseRequest(text);
   const { limits, cuisine, quantity } = parsed;
   if (parsed.unsupported)
     return "I can’t verify all those restrictions from the menu. Which ingredients should I check with you?";
   let dish = parsed.dish;
   let browse = !/^(order|get me|add|i want|bring me)\b/.test(text);
-  if (!dish && !cuisine && !Object.keys(limits).length) {
+  const restaurant = text.match(/\bfrom ([a-z ]+\d+)\b/)?.[1];
+  if (!restaurant && !dish && !cuisine && !Object.keys(limits).length) {
     dish = await suggest(text);
     browse = true;
     if (!dish) return "What kind of food are you in the mood for?";
   }
-  const restaurant = text.match(/\bfrom ([a-z ]+\d+)\b/)?.[1];
   const list = await call("search_restaurants", {
     ...limits,
     dish,
@@ -232,6 +237,15 @@ async function respond(
 export function genie(app: Express, db: pg.Pool) {
   const sessions = new Map<string, Session>();
   const active = new Set<string>();
+  app.post("/api/chat/reset", (_, res) => {
+    const state = sessions.get(res.locals.digest);
+    if (active.has(res.locals.owner)) throw new Problem("BUSY", 409);
+    if (state) {
+      state.pending = undefined;
+      state.options = undefined;
+    }
+    res.sendStatus(204);
+  });
   app.post("/api/chat", async (req, res) => {
     const body = request.parse(req.body);
     const { owner, digest } = res.locals;

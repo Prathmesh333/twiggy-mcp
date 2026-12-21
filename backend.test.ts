@@ -417,3 +417,31 @@ test(
     }
   },
 );
+test("swap uses the replacement budget and keeps hard restrictions", async () => {
+  const t = await mint();
+  const q = await chat(t, "order something spicy under 300");
+  assert(q.ref);
+  const next = await chat(t, "swap the dosa for something less spicy");
+  assert(next.ref, JSON.stringify(next));
+  const cart = (await api("cart", t)).data;
+  assert.equal(cart.constraints.max_total, 299);
+  assert(cart.lines[0].dish.spice_level < 4);
+  assert.equal((await chat(t, "yes", q.ref)).order, undefined);
+});
+test("isolated tracking stream resumes after the last delivered event id", async () => {
+  const t = await mint(),
+    other = await mint();
+  await add(t, "D0001");
+  const order = (await place(t, (await preview(t)).data.confirmation_id)).data
+    .order;
+  const path = "orders/" + order.order_id;
+  assert.equal((await api(path + "/events", other)).status, 404);
+  await api(path + "/cancel", t, {});
+  const response = await fetch(url + "/api/" + path + "/events", {
+    headers: { Authorization: "Bearer " + t, "Last-Event-ID": "1" },
+  });
+  const events = await response.text();
+  assert.match(events, /CANCELLED/);
+  assert(!events.includes("PLACED"));
+  assert.equal((await api("current-order", t)).order.status, "CANCELLED");
+});

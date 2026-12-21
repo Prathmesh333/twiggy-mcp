@@ -134,6 +134,7 @@ function App() {
       else if (r.ok) setProfile(await r.json());
       else throw Error();
       await sync();
+      setOrder((await api("current-order")).order ?? undefined);
     }
     init().catch(() => setError("Unable to connect. Refresh to retry."));
   }, []);
@@ -152,14 +153,25 @@ function App() {
   }, [preview]);
   useEffect(() => {
     if (!order || ["DELIVERED", "CANCELLED"].includes(order.status)) return;
-    const timer = setInterval(
-      () =>
-        api("orders/" + order.order_id)
-          .then((r) => setOrder(r.data))
-          .catch(() => setOnline(false)),
-      3000,
-    );
-    return () => clearInterval(timer);
+    const stream = new EventSource("/api/orders/" + order.order_id + "/events");
+    stream.onmessage = (e) => {
+      const next = JSON.parse(e.data);
+      setOrder((old) =>
+        old &&
+        old.order_id === next.order_id &&
+        Date.parse(next.updated_at) >= Date.parse(old.updated_at)
+          ? { ...old, ...next }
+          : old,
+      );
+    };
+    stream.onerror = () => {
+      void api("orders/" + order.order_id)
+        .then((r) =>
+          setOrder((old) => (old?.order_id === r.data.order_id ? r.data : old)),
+        )
+        .catch(() => setOnline(false));
+    };
+    return () => stream.close();
   }, [order?.order_id, order?.status]);
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
@@ -286,6 +298,9 @@ function App() {
             <button
               disabled={busy}
               onClick={() => {
+                void api("chat/reset", {}).catch(() =>
+                  setError("Could not reset conversation."),
+                );
                 setFeed([]);
                 setPreview(undefined);
                 setError("");
@@ -475,6 +490,9 @@ function App() {
             </button>
           </div>
           <div className="items">
+            {cart?.restaurant_name && (
+              <strong style={{ marginTop: 20 }}>{cart.restaurant_name}</strong>
+            )}
             {count ? (
               cart!.lines.map(({ dish: d, quantity: q }) => (
                 <div className="item" key={d.id}>

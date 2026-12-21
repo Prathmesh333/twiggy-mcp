@@ -169,6 +169,13 @@ export async function run(
           const target = old ?? id;
           if (!items[target]) throw new Problem("NOT_FOUND", 404);
           const count = items[target];
+          // A replacement may revise spice preferences, never safety or spending limits.
+          if (
+            mode === "swap" &&
+            Object.keys(items).length === 1 &&
+            edit.constraints?.max_spice !== undefined
+          )
+            delete basket.constraints.min_spice;
           delete items[target];
           if (mode === "swap") items[id] = (items[id] ?? 0) + (q ?? count);
         } else items[id] = (mode === "add" ? (items[id] ?? 0) : 0) + (q ?? 1);
@@ -231,6 +238,7 @@ export async function run(
       const cart = {
         revision: u.revision,
         restaurant_id: kitchen,
+        restaurant_name: kitchens.find((r) => r.id === kitchen)?.name ?? null,
         lines,
         total,
         eta_minutes: eta || null,
@@ -250,8 +258,16 @@ export async function run(
           name === "get_menu"
             ? inputs.get_menu.parse(args)
             : inputs.search_restaurants.parse(args);
+        const replaced =
+          "replace_dish_id" in f
+            ? lines.find((line) => line.dish.id === f.replace_dish_id)
+            : undefined;
+        const baseCost =
+          total - (replaced ? replaced.quantity * replaced.dish.price : 0);
+        const preferences = { ...limits };
+        if (replaced && lines.length === 1) delete preferences.min_spice;
         const l = intersect(
-          limits,
+          preferences,
           JSON.parse(
             JSON.stringify({
               min_spice,
@@ -273,12 +289,16 @@ export async function run(
                 d.price <= (f.max_price ?? Infinity) &&
                 r.rating >= (f.min_rating ?? 0) &&
                 d.name.toLowerCase().includes(f.dish?.toLowerCase() ?? "") &&
-                total + d.price * (f.quantity ?? 1) <=
+                baseCost + d.price * (f.quantity ?? 1) <=
                   Math.min(p.budget, l.max_total ?? Infinity),
             )
             .map(meal)
             .filter(
-              (d) => Math.max(eta, d.eta_minutes) <= (l.max_eta ?? Infinity),
+              (d) =>
+                Math.max(
+                  replaced && lines.length === 1 ? 0 : eta,
+                  d.eta_minutes,
+                ) <= (l.max_eta ?? Infinity),
             )
             .sort(rank);
         if ("restaurant_id" in f) {

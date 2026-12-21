@@ -1,3 +1,4 @@
+import { tracking } from "./tracking.js";
 import { genie } from "./genie.js";
 import { mcp } from "./mcp.js";
 import express, { type ErrorRequestHandler } from "express";
@@ -142,6 +143,7 @@ export function app(db: pg.Pool) {
       })
       .sendStatus(204);
   });
+  tracking(a, db);
   genie(a, db);
   rest(a, db);
   mcp(a, db);
