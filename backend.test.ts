@@ -396,6 +396,8 @@ test(
       await page.getByText(/CANCELLED ·/).waitFor();
       await page.setViewportSize({ width: 390, height: 844 });
       await page.reload();
+      await page.getByText(/Order placed!/).waitFor();
+      await button(/New chat/).click();
       await page.waitForSelector(".prompts button:enabled");
       await snap("phone");
       assert(
@@ -444,4 +446,16 @@ test("isolated tracking stream resumes after the last delivered event id", async
   assert.match(events, /CANCELLED/);
   assert(!events.includes("PLACED"));
   assert.equal((await api("current-order", t)).order.status, "CANCELLED");
+});
+test("unrecognized dishes and quoted consent never mutate a cart", async () => {
+  const t = await mint();
+  const unknown = await chat(t, "order sushi under 300");
+  assert(!unknown.ref);
+  assert.equal((await api("cart", t)).data.total, 0);
+  const q = await chat(t, "order dosa");
+  assert(q.ref);
+  assert(!(await chat(t, "yes but add a drink", q.ref)).order);
+  assert.equal((await api("current-order", t)).order, null);
+  assert(!JSON.stringify(await api("chat", t)).includes(q.ref));
+  assert.equal((await api("chat", await mint())).history.length, 0);
 });

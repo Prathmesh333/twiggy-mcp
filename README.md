@@ -1,19 +1,37 @@
 # Twiggy MCP · Genie
 
-**Backend available locally.** PostgreSQL, authentication, commerce REST and eight MCP tools are implemented. Genie, hosted deployment and agent evaluations are pending. Design documents also describe future behavior.
+**Genie is available locally.** The React web app uses the same authenticated Streamable HTTP MCP endpoint as external assistants. Hosting and the 40-intent evaluation are pending. Design documents also describe future behavior.
 
-## Run the backend
+## Try Genie
 
-Use Node 22.18+, npm and the official dataset. From the repository root in PowerShell run the following.
+Use Node 22.18+ and a non-root account. Run these PowerShell commands from the repository root. The demo starts a disposable PostgreSQL cluster and serves the compiled app on loopback.
 
 ```powershell
 npm ci
 $env:DATASET_PATH = Join-Path $env:TEMP 'twiggy-v1.zip'
 curl.exe -fsSL https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip -o $env:DATASET_PATH
 npm run build
+npm run demo
+```
+
+Open [Genie](http://127.0.0.1:4178) and select **Something spicy**. Inspect the tool calls and ₹272 cart. Type “make it two” to exercise a blocked edit. Choose **Review cart** to obtain a new quote before approving. Order updates arrive over SSE. All orders are simulated. Stop with Ctrl+C. Restarting the demo discards the test database.
+
+For the browser test, stop the demo or use another shell with DATASET_PATH set. Build before testing. Set CHROME_PATH to your installed Chrome executable, otherwise npm test skips the browser case.
+
+```powershell
+$env:CHROME_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 npm test
 ```
 
+### How chat works
+
+- First visit creates a demo profile in Bengaluru with a ₹500 limit, vegetarian diet and peanut exclusion. Change it through the profile button. The browser uses a same-site HttpOnly session cookie scoped to /api. The web UI is demo-only. Signup and login remain available via the API.
+- POST /api/chat accepts a unique turn_id UUID, text and optional preview_ref. It streams SSE data frames through fetch. Tool names, durations, results, cart snapshots and preview references reach the browser. MCP confirmation handles stay on the server. A new chat clears conversation context while preserving the basket.
+- [Intent parsing](intent.ts) handles a finite vocabulary of dishes, filters, edits and approvals. [The controller](genie.ts) executes tools with the official SDK. It streams templated text in chunks. No model key is needed. Optional MODEL_URL (full OpenAI-compatible chat completions URL), MODEL_ID and MODEL_API_KEY enable a read-only fallback for unfamiliar dish requests. This sends the unmatched message to that provider. Keep these variables unset for offline testing. The model cannot authorize writes.
+- Use one server process. The latest 24 completed messages per session and pending approval context are held in memory, with a one-hour idle window. Reload restores messages, the cart and the latest receipt. Review the cart again to regain approval controls. Restarts lose chat history. Cart changes from other clients are checked every four seconds. GET /api/orders/:id/events replays owner-authorized status events after Last-Event-ID.
+- Bind to 127.0.0.1 locally. For a reverse proxy set PUBLIC_ORIGIN exactly, including scheme and non-default port. If the server cannot reach its own loopback port, set INTERNAL_MCP_URL to the trusted full /mcp endpoint. The controller forwards the user's bearer there. Disable proxy response buffering for chat and event routes.
+
+## Persistent backend
 Tests start their own temporary PostgreSQL cluster as a non-root user. They run migration and seed twice and use a real SDK client over loopback HTTP. They ignore the configured DATABASE_URL. The [offline audit](docs/START.md) is independent of this suite.
 
 For persistent use, supply a dedicated PostgreSQL database with schema creation privileges. Replace the example connection string. The server binds to loopback by default.

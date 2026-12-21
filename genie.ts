@@ -11,6 +11,11 @@ import { numbers, parseRequest, suggest } from "./intent.js";
 type Cart = z.infer<typeof outputs.view_cart>;
 type Choice = z.infer<typeof outputs.search_restaurants>["restaurants"][number];
 type Session = {
+  history?: Array<{
+    text: string;
+    reply: string;
+    calls: Record<string, unknown>[];
+  }>;
   options?: Choice[];
   limits?: Limits;
   quantity?: number;
@@ -203,13 +208,25 @@ async function respond(
   if (/^(something nice|anything|surprise me|hi|hello)$/.test(text))
     return "What kind of food are you in the mood for?";
   const parsed = parseRequest(text);
+  if (/^(order|add|get me) (something|anything)( nice)?$/.test(text))
+    return "Which cuisine would you like?";
+  if (/^(order|add) (the )?(first|second|third)( one)?$/.test(text))
+    return "Which menu should I look at first?";
   const { limits, cuisine, quantity } = parsed;
   if (parsed.unsupported)
     return "I can’t verify all those restrictions from the menu. Which ingredients should I check with you?";
   let dish = parsed.dish;
   let browse = !/^(order|get me|add|i want|bring me)\b/.test(text);
   const restaurant = text.match(/\bfrom ([a-z ]+\d+)\b/)?.[1];
-  if (!restaurant && !dish && !cuisine && !Object.keys(limits).length) {
+  if (
+    !restaurant &&
+    !dish &&
+    !cuisine &&
+    (!Object.keys(limits).length ||
+      !/\b(something|anything|food|meal|lunch|dinner|breakfast|snack|khana)\b/.test(
+        text,
+      ))
+  ) {
     dish = await suggest(text);
     browse = true;
     if (!dish) return "What kind of food are you in the mood for?";
@@ -224,6 +241,7 @@ async function respond(
   const options = list.restaurants.slice(0, 3);
   if (!options.length)
     return "I found no match with your current preferences and budget. Would you like to try another dish?";
+
   if (!browse)
     return change({
       dish_id: options[0].match.id,
@@ -237,12 +255,22 @@ async function respond(
 export function genie(app: Express, db: pg.Pool) {
   const sessions = new Map<string, Session>();
   const active = new Set<string>();
+  app.get("/api/chat", (_, res) => {
+    const session = sessions.get(res.locals.digest);
+    res.json({
+      history:
+        session && Date.now() - session.touched < 3600000
+          ? (session.history ?? [])
+          : [],
+    });
+  });
   app.post("/api/chat/reset", (_, res) => {
     const state = sessions.get(res.locals.digest);
     if (active.has(res.locals.owner)) throw new Problem("BUSY", 409);
     if (state) {
       state.pending = undefined;
       state.options = undefined;
+      state.history = [];
     }
     res.sendStatus(204);
   });
@@ -252,8 +280,10 @@ export function genie(app: Express, db: pg.Pool) {
     if (active.has(owner)) throw new Problem("BUSY", 409);
     active.add(owner);
     const client = new Client({ name: "genie", version: "1" });
+    const calls: Record<string, unknown>[] = [];
     let sequence = 0;
     const send: Send = (event, data) => {
+      if (event === "tool_end") calls.push(data);
       if (!res.destroyed)
         res.write(
           "data: " +
@@ -304,6 +334,7 @@ export function genie(app: Express, db: pg.Pool) {
         const start = Date.now(),
           call_id = randomUUID();
         send("tool_start", { name, call_id });
+        if (res.destroyed) throw new Problem("DISCONNECTED");
         const result = await client.callTool({ name, arguments: args });
         const code = result.isError
           ? ((result.structuredContent as { error?: { code: string } })?.error
@@ -332,6 +363,10 @@ export function genie(app: Express, db: pg.Pool) {
         send("text_delta", { delta });
         await pause(16);
       }
+      state.history = [
+        ...(state.history ?? []),
+        { text: body.text, reply, calls },
+      ].slice(-24);
       send("done", {});
       res.end();
     } catch (e) {

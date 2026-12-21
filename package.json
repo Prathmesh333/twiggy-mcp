@@ -7,7 +7,8 @@
     "build": "tsc && tsc -p web && vite build web --outDir ../dist/web --emptyOutDir",
     "start": "node dist/server.js",
     "db:migrate": "tsx setup.ts",
-    "db:seed": "tsx setup.ts seed"
+    "db:seed": "tsx setup.ts seed",
+    "demo": "tsx demo.ts"
   },
   "repository": {
     "type": "git",

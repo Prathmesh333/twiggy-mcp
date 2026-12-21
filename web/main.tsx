@@ -133,6 +133,8 @@ function App() {
       if (r.status === 401) await session(demo);
       else if (r.ok) setProfile(await r.json());
       else throw Error();
+      const { history } = await api("chat");
+      setFeed(history);
       await sync();
       setOrder((await api("current-order")).order ?? undefined);
     }
@@ -297,10 +299,13 @@ function App() {
             </b>
             <button
               disabled={busy}
-              onClick={() => {
-                void api("chat/reset", {}).catch(() =>
-                  setError("Could not reset conversation."),
-                );
+              onClick={async () => {
+                try {
+                  await api("chat/reset", {});
+                } catch {
+                  setError("Could not reset conversation.");
+                  return;
+                }
                 setFeed([]);
                 setPreview(undefined);
                 setError("");
