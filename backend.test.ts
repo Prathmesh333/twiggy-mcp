@@ -359,3 +359,61 @@ test("Genie suggestions, quantities and second approval", async () => {
   assert(next.ref && next.ref !== q.ref && !next.order);
   assert.equal((await chat(t, "haan", next.ref)).order.cart.total, 2058);
 });
+test(
+  "Chrome: prompts, trace, live cart, checkout, cancellation and phone layout",
+  { skip: !process.env.CHROME_PATH },
+  async () => {
+    const { chromium } = await import("playwright-core");
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROME_PATH,
+      headless: true,
+    });
+    try {
+      const page = await browser.newPage({
+        viewport: { width: 1366, height: 820 },
+      });
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.setDefaultTimeout(10000);
+      await page.goto(url);
+      const button = (name: RegExp) => page.getByRole("button", { name });
+      await page.waitForSelector(".prompts button:enabled");
+      const snap = async (name: string) => {
+        if (process.env.SCREENSHOTS)
+          await page.screenshot({
+            path: join(process.env.SCREENSHOTS, "genie-" + name + ".png"),
+          });
+      };
+      await snap("home");
+      await button(/Something spicy/).click();
+      await button(/Yes, place order/).waitFor();
+      assert.match(await page.locator(".trace").innerText(), /preview_order/);
+      assert.match(await page.locator(".bill").innerText(), /272/);
+      await snap("review");
+      await button(/Yes, place order/).click();
+      await page.getByText(/PLACED ·/).waitFor();
+      await button(/Cancel order/).click();
+      await page.getByText(/CANCELLED ·/).waitFor();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.reload();
+      await page.waitForSelector(".prompts button:enabled");
+      await snap("phone");
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await page.getByLabel("Message Genie").fill("Show me dosa");
+      await button(/^Send$/).click();
+      await page.locator(".choice").first().click();
+      await button(/Yes, place order/).waitFor();
+      await button(/Your cart/).click();
+      await page.locator(".item").waitFor();
+      await button(/Decrease/).click();
+      await button(/Your cart \(0\)/).waitFor();
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  },
+);
