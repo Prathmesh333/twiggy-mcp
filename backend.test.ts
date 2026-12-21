@@ -4,16 +4,17 @@ import Embedded from "embedded-postgres";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { once } from "node:events";
+import { rm } from "node:fs/promises";
+const databaseDir = mkdtempSync(join(tmpdir(), "twiggy-"));
 import { app } from "./app.js";
 import { pool, secret, migrate, seed } from "./db.js";
 const password = secret(),
   port = 24000 + Math.floor(Math.random() * 10000);
 const pg = new Embedded({
-  databaseDir: mkdtempSync(join(tmpdir(), "twiggy-")),
+  databaseDir,
   port,
   password,
-  persistent: false,
+  persistent: true,
   onLog: () => {},
   initdbFlags: ["--encoding=UTF8", "--locale=C"],
 });
@@ -36,6 +37,8 @@ after(async () => {
   server.close();
   await db.end();
   await pg.stop();
+  assert(databaseDir.startsWith(join(tmpdir(), "twiggy-")));
+  await rm(databaseDir, { recursive: true, maxRetries: 10, retryDelay: 200 });
 });
 async function api(
   path: string,
@@ -97,4 +100,110 @@ test("signup login and revocation", async () => {
   assert.equal((await api("profile", token)).address, "Test");
   await api("auth/logout", token, {});
   assert.equal((await api("profile", token)).status, 401);
+});
+import { tick } from "./commerce.js";
+const add = (t: string, dish_id: string, opts = {}) =>
+  api("cart/items", t, { dish_id, ...opts });
+const preview = (t: string) => api("orders/preview", t, {});
+const place = (t: string, confirmation_id: string) =>
+  api("orders", t, { confirmation_id });
+test("catalogue and direct policy checks", async () => {
+  const t = await mint();
+  const r = await api(
+    "restaurants?min_spice=4&max_price=299&max_eta=30&veg=true",
+    t,
+  );
+  assert.equal(r.data.restaurants[0].match.id, "D2114");
+  assert.equal(r.data.restaurants[0].match.eta_minutes, 19);
+  assert(!JSON.stringify(r).includes("description"));
+  assert.equal((await add(t, "D0002")).error.code, "DIET_CONFLICT");
+  assert.equal((await add(t, "D0010")).error.code, "ALLERGEN_CONFLICT");
+  assert.equal(
+    (await add(await mint({ diet: "jain" }), "D0001")).error.code,
+    "DIET_CONFLICT",
+  );
+  assert.equal(
+    (
+      await add(t, "D2114", {
+        constraints: { max_total: 299 },
+        request_id: "a",
+      })
+    ).data.total,
+    272,
+  );
+  assert.equal(
+    (
+      await add(t, "D2114", {
+        constraints: { max_total: 299 },
+        request_id: "a",
+      })
+    ).data.total,
+    272,
+  );
+  assert.equal((await add(t, "D2114")).error.code, "OVER_BUDGET");
+  assert.equal((await api("cart", t)).data.revision, 1);
+});
+test("supersession, isolation, race and cancellation", async () => {
+  const t = await mint(),
+    other = await mint();
+  await add(t, "D0001");
+  const old = (await preview(t)).data.confirmation_id;
+  const key = (await preview(t)).data.confirmation_id;
+  assert.equal((await place(t, old)).status, 409);
+  assert.equal((await place(other, key)).status, 409);
+  const results = await Promise.all([place(t, key), place(t, key)]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+  const path = "orders/" + results.find((r) => r.ok).data.order.order_id;
+  assert.equal((await api(path, other)).status, 404);
+  assert.equal((await api(path + "/cancel", t, {})).data.status, "CANCELLED");
+  assert.equal((await api("cart", t)).data.total, 0);
+});
+test("high value needs two handles and simulator reaches delivery", async () => {
+  const t = await mint({ budget: 4000 });
+  await add(t, "D0001", { quantity: 6 });
+  const first = (await preview(t)).data.confirmation_id;
+  const challenge = (await place(t, first)).data;
+  assert.equal(challenge.stage, "SECOND_CONFIRMATION_REQUIRED");
+  assert.equal((await place(t, first)).status, 409);
+  const id = (await place(t, challenge.confirmation_id)).data.order.order_id;
+  await db.query(
+    "update orders set placed_at=now()-interval '100 seconds' where id=$1",
+    [id],
+  );
+  for (const status of [
+    "ACCEPTED",
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED",
+  ]) {
+    await tick(db);
+    assert.equal((await api("orders/" + id, t)).data.status, status);
+  }
+  assert.equal((await api("orders/" + id + "/cancel", t, {})).status, 409);
+});
+
+test("expired, edited and closed quotes fail without clearing cart", async () => {
+  const t = await mint({ budget: 1000 });
+  await add(t, "D0001");
+  assert.equal((await api("orders", t, {})).status, 400);
+  let key = (await preview(t)).data.confirmation_id;
+  await db.query(
+    "update users set pending=pending || jsonb_build_object('expires_at',now()-interval '1 second') where pending is not null",
+  );
+  assert.equal((await place(t, key)).error.code, "EXPIRED_CONFIRMATION");
+  key = (await preview(t)).data.confirmation_id;
+  await add(t, "D0001", { mode: "set", quantity: 2 });
+  assert.equal((await place(t, key)).status, 409);
+  key = (await preview(t)).data.confirmation_id;
+  await db.query(
+    "update restaurants set data=jsonb_set(data,'{is_open}','false') where id='R001'",
+  );
+  try {
+    assert.equal((await place(t, key)).error.code, "CLOSED");
+    assert.equal((await api("cart", t)).data.total, 686);
+  } finally {
+    await db.query(
+      "update restaurants set data=jsonb_set(data,'{is_open}','true') where id='R001'",
+    );
+  }
 });

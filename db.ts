@@ -70,7 +70,7 @@ export const profile = base.extend({
   lng: z.number().min(-180).max(180),
 });
 const common = { name: z.string(), rating: z.number().min(0).max(5) };
-const restaurant = z.object({
+export const restaurant = z.object({
   ...common,
   id: z.string().regex(/^R\d{3}$/),
   city: cities,
@@ -81,7 +81,7 @@ const restaurant = z.object({
   open_hours: z.string(),
   price_band: z.int(),
 });
-const dish = z.object({
+export const dish = z.object({
   ...common,
   id: z.string().regex(/^D\d{4}$/),
   restaurant_id: z.string(),

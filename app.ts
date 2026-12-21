@@ -5,14 +5,8 @@ import type pg from "pg";
 import { z } from "zod";
 import { base, profile, secret, digest, tx } from "./db.js";
 
-export class Problem extends Error {
-  constructor(
-    public code: string,
-    public status = 422,
-  ) {
-    super(code);
-  }
-}
+import { Problem } from "./contracts.js";
+import { rest } from "./rest.js";
 export const credentials = z.strictObject({
   email: z.email().max(254).toLowerCase(),
   password: z.string().min(12).max(256),
@@ -126,6 +120,7 @@ export function app(db: pg.Pool) {
       }),
     );
   });
+  rest(a, db);
   // integrations
   const errors: ErrorRequestHandler = (e, req, res, next) => {
     if (res.headersSent) return next(e);
@@ -135,16 +130,14 @@ export function app(db: pg.Pool) {
         : e instanceof z.ZodError || e.status === 400
           ? new Problem("INVALID_INPUT", 400)
           : new Problem("INTERNAL", 500);
-    res
-      .status(issue.status)
-      .json({
-        ok: false,
-        error: {
-          code: issue.code,
-          message: issue.message,
-          retryable: issue.status === 500,
-        },
-      });
+    res.status(issue.status).json({
+      ok: false,
+      error: {
+        code: issue.code,
+        message: issue.message,
+        retryable: issue.status === 500,
+      },
+    });
   };
   a.use(errors);
   return a;
