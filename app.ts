@@ -1,3 +1,4 @@
+import { mcp } from "./mcp.js";
 import express, { type ErrorRequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import { hash, verify } from "argon2";
@@ -121,7 +122,7 @@ export function app(db: pg.Pool) {
     );
   });
   rest(a, db);
-  // integrations
+  mcp(a, db);
   const errors: ErrorRequestHandler = (e, req, res, next) => {
     if (res.headersSent) return next(e);
     const issue =

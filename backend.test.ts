@@ -207,3 +207,89 @@ test("expired, edited and closed quotes fail without clearing cart", async () =>
     );
   }
 });
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { inputs } from "./contracts.js";
+test("official MCP client over Streamable HTTP: eight tools share REST state", async () => {
+  const endpoint = new URL(url + "/mcp");
+  assert.equal((await fetch(endpoint, { method: "POST" })).status, 401);
+  const t = await mint();
+  const client = new Client({ name: "twiggy-test", version: "1" });
+  await client.connect(
+    new StreamableHTTPClientTransport(endpoint, {
+      requestInit: { headers: { Authorization: "Bearer " + t } },
+    }),
+  );
+  try {
+    const { tools } = await client.listTools();
+    assert.deepEqual(
+      tools.map((x) => x.name).sort(),
+      Object.keys(inputs).sort(),
+    );
+    assert(
+      tools.every(
+        (x) => x.inputSchema.properties && x.outputSchema?.properties,
+      ),
+    );
+    async function call(name: string, args = {}, error = false) {
+      const r = await client.callTool({ name, arguments: args });
+      assert.equal(!!r.isError, error, JSON.stringify(r.content).slice(0, 200));
+      return (r.structuredContent as any)?.data;
+    }
+    assert(
+      (await call("search_restaurants", { min_spice: 4 })).restaurants.length,
+    );
+    const menu = await call("get_menu", { restaurant_id: "R001" });
+    assert(menu.dishes.some((d: any) => d.id === "D0001"));
+    await call("add_to_cart", { dish_id: "D0010" }, true);
+    await call("add_to_cart", { dish_id: "D0001", price: 1 }, true);
+    await call("add_to_cart", { dish_id: "D0001" });
+    assert.equal((await call("view_cart")).total, 343);
+    assert.equal((await api("cart", t)).data.total, 343);
+    await call("place_order", {}, true);
+    const { confirmation_id } = await call("preview_order");
+    const { order } = await call("place_order", { confirmation_id });
+    await call("place_order", { confirmation_id }, true);
+    const ref = { order_id: order.order_id };
+    assert.equal((await call("track_order", ref)).status, "PLACED");
+    assert.equal((await call("cancel_order", ref)).status, "CANCELLED");
+  } finally {
+    await client.close();
+  }
+});
+test("eggetarian permits egg unless excluded and refuses meat", async () => {
+  const row = (
+    await db.query(
+      "select d.id,r.city from dishes d join restaurants r on r.id=d.restaurant_id where d.data->>'veg_type'='egg' and r.data->>'is_open'='true' limit 1",
+    )
+  ).rows[0];
+  const p = { city: row.city, budget: 1000, diet: "eggetarian", allergens: [] };
+  const t = await mint(p);
+  assert.equal((await add(t, row.id)).status, 200);
+  const k = (await preview(t)).data.confirmation_id;
+  await api("profile", t, { allergens: ["egg"] }, "PATCH");
+  assert.equal((await place(t, k)).status, 409);
+  assert.equal((await preview(t)).error.code, "ALLERGEN_CONFLICT");
+  assert.equal((await add(t, row.id, { mode: "remove" })).data.total, 0);
+  assert.equal((await add(t, row.id)).error.code, "ALLERGEN_CONFLICT");
+  assert.equal(
+    (await add(await mint({ diet: "eggetarian" }), "D0002")).error.code,
+    "DIET_CONFLICT",
+  );
+});
+test("swap rollback, retry conflicts and revoked credentials", async () => {
+  const t = await mint();
+  await add(t, "D0001", { request_id: "one" });
+  assert.equal((await add(t, "D0002", { request_id: "one" })).status, 409);
+  assert.equal(
+    (await add(t, "D0010", { mode: "swap", replace_dish_id: "D0001" })).error
+      .code,
+    "ALLERGEN_CONFLICT",
+  );
+  assert.equal((await api("cart", t)).data.total, 343);
+  assert.equal((await add(t, "D0001", { expected_revision: 0 })).status, 409);
+  const personal = (await api("tokens", t, {})).token;
+  assert.equal((await api("cart", personal)).data.total, 343);
+  await api("tokens", personal, undefined, "DELETE");
+  assert.equal((await api("cart", personal)).status, 401);
+});
