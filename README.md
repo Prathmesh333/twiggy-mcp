@@ -2,6 +2,8 @@
 
 **Design stage.** This repository currently specifies the build. No live endpoint, MCP client certification or agent scores yet.
 
+**New here?** [Run the catalogue audit and follow a single order](docs/START.md). This is the only runnable check in the repository today.
+
 Genie helps a diner find one meal that fits their constraints and see exactly what they are about to order. The same cart should open in a third-party MCP assistant and in Twiggy. Every suggestion should explain the delivered total, estimated arrival and relevant dietary labels. A near miss should say which constraint failed and ask which flexible preference can change.
 
 ## First demo
