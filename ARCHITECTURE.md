@@ -26,6 +26,8 @@ Genie uses an SDK client scoped to the authenticated user. Exchange the browser 
 
 ## Confirmation is a transaction
 
+See [lock ordering, state transitions and race tests](docs/CONSISTENCY.md).
+
 previewOrder locks the user's cart and profile, recomputes eligibility and stores a five-minute snapshot with a random 256-bit handle returned once. Editing a cart increments revision even when later reverted. Address, budget and dietary changes increment profile version. A fresh preview supersedes older pending ones.
 
 placeOrder takes the same locks in consistent order, checks owner, stage, expiry and revision, locks relevant catalogue rows, recomputes and compares the quote. Reject closure, changed prices and unsafe lines. Consume the handle, insert one order and initial event, clear cart and advance revision in a single transaction. A lost response can be resolved by looking up the owner's receipt. Replays cannot create another order. A prompt cannot serialize competing requests or invalidate stale quotes.

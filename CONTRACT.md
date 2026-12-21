@@ -1,5 +1,7 @@
 # Integration contract · proposed v1
 
+See [wire examples](docs/WIRE.md) and [transaction rules](docs/CONSISTENCY.md) for implementation details.
+
 ## Ingestion and domain rules
 
 Download the archive linked in README. Verify SHA-256 C05D33D4D9099778D618B759B38C6C995690047E83B50CB12BA56AD35CE5C68F. Read the three named JSON members under twiggy_genie_v1 directly. Avoid double importing CSV. Validate unique IDs, foreign keys, positive prices and prep times, spice 1–5, coordinates, enum values and booleans before a transactional upsert. Keep intents out of runtime search and prompts. Expect 120 restaurants, 25 dishes each, 9 closed, 768 Jain flags. Abort on drift and inspect the release.
@@ -14,20 +16,20 @@ Download the archive linked in README. Verify SHA-256 C05D33D4D9099778D618B759B3
 
 POST /api/eval/token accepts the README profile without login, returns HTTP 200 with token. Validate enums and positive integer budget. Limit abuse without interactive challenges. Use a separate simulated environment with no payment or real fulfilment. POST /api/auth/{signup,login,logout}, GET/PATCH /api/profile and POST/DELETE /api/tokens manage web accounts and credentials. Profile updates invalidate previews and flag conflicting carts for correction.
 
-Publish strict JSON Schema inputSchema and outputSchema generated from shared Zod definitions. Reject unknown keys, non-integers for amounts and nonpositive quantities except explicit removal. R and D denote source ID strings. Money and minutes are integers. Optional fields end in ?. Every result is an object with ok and either data or error. Return structuredContent plus matching text JSON, isError on failures. Invalid bearer returns HTTP 401. Use stateless Streamable HTTP POST /mcp with protocol negotiation via SDK, GET may return 405. Keep client protocol tests in CI.
+Publish strict JSON Schema inputSchema and outputSchema generated from shared Zod definitions. Reject unknown keys, non-integers for amounts and nonpositive quantities and omit quantity on removal. R and D denote source ID strings. Money and minutes are integers. Optional fields end in ?. Every result is an object with ok and either data or error. Return structuredContent plus matching text JSON, isError on failures. Invalid bearer returns HTTP 401. Use stateless Streamable HTTP POST /mcp with protocol negotiation via SDK, GET may return 405. Keep client protocol tests in CI.
 
 | MCP tool and REST equivalent | Inputs | Success data |
 |---|---|---|
 | search_restaurants · GET /api/restaurants | name?, cuisine?, dish?, veg?:boolean, min_rating?:number, max_price?, max_eta?, min_spice?, max_spice?, diet?, exclude?:allergen[], quantity?, cursor? | restaurants array of id, name, city, cuisine, rating, is_open, match:Dish, next_cursor? |
 | get_menu · GET /api/restaurants/:restaurant_id/menu | restaurant_id:R, same optional dish filters | restaurant_id, is_open, dishes:Dish[] |
-| add_to_cart · POST /api/cart/items | dish_id:D, quantity? default 1, mode?:add/set/remove/swap, replace_dish_id?:D, expected_revision?, constraints? | Cart |
-| view_cart · GET /api/cart | {} | Cart |
+| add_to_cart · POST /api/cart/items | dish_id:D, quantity? default 1, mode?:add/set/remove/swap, replace_dish_id?:D, expected_revision?, request_id?, constraints? | Cart |
+| view_cart · GET /api/cart | include_usual?:boolean | Cart |
 | preview_order · POST /api/orders/preview | expected_revision? | cart:Cart, confirmation_id:string, expires_at:UTC, requires_second_confirmation:boolean |
 | place_order · POST /api/orders | confirmation_id:string | order:Order or stage:SECOND_CONFIRMATION_REQUIRED with fresh confirmation_id, total, expires_at |
 | track_order · GET /api/orders/:order_id | order_id:string | Order |
 | cancel_order · POST /api/orders/:order_id/cancel | order_id:string | Order |
 
-Dish contains id, restaurant_id, name, veg_type, jain_friendly, allergens[], spice_level, price, rating, prep_minutes and eta_minutes. Cart contains revision, restaurant_id or null, lines of dish and quantity, total, eta_minutes or null, constraints and blocking_reasons[]. Order contains order_id, status, cart snapshot, placed_at and updated_at. Use ISO 8601 UTC timestamps. Constraints include diet, exclude, max_total and max_eta. max_price filters unit price. min_rating means restaurant rating. Menus show eligible dishes and mark closure. Bound pages to 20 kitchens and return the full 25-item filtered menu.
+Dish contains id, restaurant_id, name, veg_type, jain_friendly, allergens[], spice_level, price, rating, prep_minutes and eta_minutes. Cart contains revision, restaurant_id or null, lines of dish and quantity, total, eta_minutes or null, constraints and blocking_reasons[]. Order contains order_id, status, cart snapshot, placed_at and updated_at. Use ISO 8601 UTC timestamps. Constraints include diet, exclude, max_total, max_eta, min_spice and max_spice. max_price filters unit price. min_rating means restaurant rating. Menus show eligible dishes and mark closure. Bound pages to 20 kitchens and return the full 25-item filtered menu.
 
 **mutateCart** serializes by owner. Add increments, set assigns absolute quantity, remove deletes, swap requires replace_dish_id and atomically replaces that line. Validate the complete prospective cart before commit. Permit removal of unsafe lines. Reject stale revisions. Deduplicate writes by optional request_id shared by retry attempts. A missing request_id offers no retry guarantee for add.
 
