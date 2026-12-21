@@ -1,3 +1,4 @@
+import { genie } from "./genie.js";
 import { mcp } from "./mcp.js";
 import express, { type ErrorRequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
@@ -29,13 +30,16 @@ export function app(db: pg.Pool) {
       res.set("Cache-Control", "no-store");
       if (
         req.headers.origin &&
-        req.headers.origin !== process.env.PUBLIC_ORIGIN
+        req.headers.origin !==
+          (process.env.PUBLIC_ORIGIN ??
+            "http://127.0.0.1:" + req.socket.localPort)
       )
         throw new Problem("ORIGIN", 403);
       next();
     },
     express.json({ limit: "32kb" }),
   );
+  a.use(express.static("dist/web"));
   a.use("/api/auth", rateLimit({ limit: 20, windowMs: 60000 }));
   a.post(
     ["/api/auth/signup", "/api/eval/token"],
@@ -71,8 +75,15 @@ export function app(db: pg.Pool) {
     const token = /^Bearer ([\w-]+)$/i.exec(
       req.headers.authorization ?? "",
     )?.[1];
-    if (!token) throw new Problem("UNAUTHORIZED", 401);
-    res.locals.digest = digest(token);
+    const web =
+      req.path.startsWith("/api/") && !req.headers.authorization
+        ? req.headers.cookie?.match(/(?:^|; )twiggy=([\w-]+)/)?.[1]
+        : undefined;
+    if (web && !req.headers.origin && req.method !== "GET")
+      throw new Problem("ORIGIN", 403);
+    if (!token && !web) throw new Problem("UNAUTHORIZED", 401);
+    res.locals.authorization = "Bearer " + (token ?? web);
+    res.locals.digest = digest((token ?? web)!);
     const s = (
       await db.query(
         "select owner from sessions where digest=$1 and expires>now()",
@@ -90,7 +101,7 @@ export function app(db: pg.Pool) {
     if (req.method !== (req.path.endsWith("logout") ? "POST" : "DELETE"))
       return next();
     await db.query("delete from sessions where digest=$1", [res.locals.digest]);
-    res.sendStatus(204);
+    res.clearCookie("twiggy", { path: "/api" }).sendStatus(204);
   });
   a.get("/api/profile", async (_, res) => {
     res.json(
@@ -121,6 +132,17 @@ export function app(db: pg.Pool) {
       }),
     );
   });
+  a.post("/api/browser", (req, res) => {
+    res
+      .cookie("twiggy", res.locals.authorization.slice(7), {
+        httpOnly: true,
+        sameSite: "strict",
+        secure: process.env.PUBLIC_ORIGIN?.startsWith("https:"),
+        path: "/api",
+      })
+      .sendStatus(204);
+  });
+  genie(a, db);
   rest(a, db);
   mcp(a, db);
   const errors: ErrorRequestHandler = (e, req, res, next) => {

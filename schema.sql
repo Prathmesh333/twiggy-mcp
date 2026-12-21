@@ -17,3 +17,4 @@ CREATE TABLE IF NOT EXISTS orders(
 );
 CREATE INDEX IF NOT EXISTS history ON orders(owner,placed_at);
 CREATE TABLE IF NOT EXISTS events(order_id uuid REFERENCES orders, status text, at timestamptz DEFAULT clock_timestamp(), PRIMARY KEY(order_id,status));
+CREATE TABLE IF NOT EXISTS chat_turns(owner uuid REFERENCES users, id uuid, PRIMARY KEY(owner,id));

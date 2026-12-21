@@ -293,3 +293,69 @@ test("swap rollback, retry conflicts and revoked credentials", async () => {
   await api("tokens", personal, undefined, "DELETE");
   assert.equal((await api("cart", personal)).status, 401);
 });
+import { randomUUID } from "node:crypto";
+async function chat(
+  token: string,
+  text: string,
+  preview_ref?: string,
+  turn_id = randomUUID(),
+) {
+  const response = await fetch(url + "/api/chat", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ turn_id, text, preview_ref }),
+  });
+  const stream = await response.text();
+  assert.equal(response.status, 200, stream);
+  assert(!stream.includes("confirmation_id") && !stream.includes(token));
+  const events = stream
+    .trim()
+    .split("\n\n")
+    .map((s) => JSON.parse(s.slice(6)));
+  return {
+    events,
+    reply: events.map((e) => e.delta ?? "").join(""),
+    ref: events.find((e) => e.event === "preview")?.ref,
+    order: events.find((e) => e.event === "order")?.order,
+  };
+}
+test("Genie clarifies, streams through MCP and requires fresh consent after an edit", async () => {
+  const t = await mint();
+  assert.match((await chat(t, "make it two")).reply, /Which dish/);
+  const first = await chat(
+    t,
+    "Order something spicy under ₹300 in 30 minutes, no peanuts, I am vegetarian",
+  );
+  assert.match(first.reply, /₹272/);
+  assert(first.ref);
+  assert.deepEqual(
+    first.events.filter((e) => e.event === "tool_end").map((e) => e.name),
+    ["view_cart", "search_restaurants", "add_to_cart", "preview_order"],
+  );
+  assert.equal(
+    (await chat(t, "make it two")).events.at(-1).code,
+    "OVER_BUDGET",
+  );
+  assert.equal((await chat(t, "yes", first.ref)).order, undefined);
+  const again = await chat(t, "review cart");
+  const placed = await chat(t, "yes", again.ref);
+  assert.equal(placed.order.status, "PLACED");
+  assert.equal((await chat(t, "cancel my order")).order.status, "CANCELLED");
+});
+test("Genie suggestions, quantities and second approval", async () => {
+  const t = await mint({ budget: 5000 });
+  const options = await chat(t, "show me dosa");
+  assert(options.events.some((e) => e.event === "choices"));
+  assert.equal((await api("cart", t)).data.total, 0);
+  assert((await chat(t, "add first")).ref);
+  assert.match((await chat(t, "make it two")).reply, /2 ×/);
+  await chat(t, "remove");
+  await add(t, "D0001", { quantity: 6 });
+  const q = await chat(t, "checkout");
+  const next = await chat(t, "yes", q.ref);
+  assert(next.ref && next.ref !== q.ref && !next.order);
+  assert.equal((await chat(t, "haan", next.ref)).order.cart.total, 2058);
+});
