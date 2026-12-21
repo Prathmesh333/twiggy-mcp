@@ -2,6 +2,8 @@
 
 The gates below are acceptance tests for future implementation. Only the dataset observations and Git publication have been checked.
 
+See the [reviewer workbook](docs/REVIEW.md) for fixtures and the [operations guide](docs/OPERATIONS.md) for release procedures.
+
 ## Build order and evidence
 
 | Gate | Deliverable | Evidence required before moving on |
