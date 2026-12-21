@@ -2,7 +2,9 @@
 
 Twiggy is a simulated ordering system. Commerce answers “what can this user buy?” MCP lets different assistants call the same operations. Genie turns conversation into those operations and shows the results. No payment, courier dispatch or physical delivery is in scope.
 
-## What you can run today
+## Offline catalogue check
+
+For the TypeScript backend and PostgreSQL tests see the [runtime instructions](../README.md).
 
 Install Git and Python 3.10 or later. Clone once, then run the audit from the repository root. No model account, database or API key is needed. Keep the archive outside Git.
 

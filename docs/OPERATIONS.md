@@ -2,7 +2,7 @@
 
 ## From empty repository to first deployment
 
-Only the [offline audit](START.md) runs today. The following is a target developer contract. Implement and test each command before moving it into the README quick start.
+See the [README](../README.md) for implemented scripts and runtime configuration. The following is a target developer contract. Implement and test each command before moving it into the README quick start.
 
 | Planned script | Required behavior |
 |---|---|
