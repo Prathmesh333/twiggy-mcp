@@ -311,6 +311,10 @@ try {
           if (
             (reply.match(/\?/g) || []).length !== 1 ||
             !/(which|what)/i.test(reply) ||
+            !/\b(?:dish|food|meal|cuisine|item|flavou?r|portion)s?\b/i.test(
+              reply,
+            ) ||
+            /total cost|cart total/i.test(reply) ||
             tools.some((x) => x !== "view_cart") ||
             choices ||
             quote

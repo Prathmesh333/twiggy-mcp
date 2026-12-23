@@ -149,8 +149,12 @@ export class Planner {
   async clarify(fallback: string) {
     const c = await this.next([question]);
     const q = String(c.args.question).trim();
-    return /^(which|what|how|would|do|could|can) [^?!.]{4,110}\?$/i.test(q) &&
-      !/order placed|confirm|allergen|safe|payment|password|token|https|\d|₹/i.test(
+    const relevant = fallback.includes("change")
+      ? /\b(item|dish|food|meal|portion)s?\b/i
+      : /\b(dish|food|cuisine|meal|flavou?r)s?\b/i;
+    return /^(which|what) [^?!.]{4,100}\?$/i.test(q) &&
+      relevant.test(q) &&
+      !/cost|total|price|amount|available|cart|order placed|confirm|allergen|safe|payment|password|token|https|\d|₹/i.test(
         q,
       )
       ? q
@@ -166,21 +170,16 @@ export class Planner {
       known.name ||
       Object.keys(limits).some((k) => k !== "exclude") ||
       limits.exclude?.length;
+    // Only request information that is still ambiguous. Location, cuisine,
+    // exclusions and the merchant are already resolved by the controller.
     const schema = inputs.search_restaurants.pick({
       dish: true,
-      cuisine: true,
-      name: true,
-      min_rating: true,
-      quantity: true,
-      min_spice: true,
-      max_spice: true,
       max_total: true,
-      max_eta: true,
     });
     const search = {
       name: "search_restaurants",
       description:
-        "Find eligible meals. Omit unspecified filters. dish is a named food only. name is a restaurant only. Amounts in INR, ETA minutes. Do not guess generic dish names. Server enforces hard limits.",
+        "Find meals. Copy only the exact named food in dish (e.g. lemon rice). Use an empty dish for diets, adjectives, meals, cuisines or restaurant requests. Never put a city, preference or allergy in dish. Budget is already checked.",
       schema,
     };
     const proposal = await this.next(
@@ -192,17 +191,31 @@ export class Planner {
     // Accept filters grounded in user language. Exact terms and explicit caps win.
     const mentioned = (s?: string) =>
       s && this.text.includes(s.toLowerCase()) ? s : undefined;
-    const dish =
-      known.dish ??
-      (!known.name && !known.cuisine ? mentioned(args.dish) : undefined);
-    const cuisine =
-      known.cuisine ?? (!known.name ? mentioned(args.cuisine) : undefined);
-    const name = known.name ?? mentioned(args.name);
+    const inferred = mentioned(args.dish?.toLowerCase().trim());
+    const generic =
+      /\b(?:spicy|light|mild|nice|good|gluten|lunch|meal|dinner|food|breakfast|something|anything|jain|veg|vegetarian|dairy|egg free|free|allergic|under|recommend|within|order|khana|quick|snack)\b/i;
+    const specific =
+      inferred &&
+      !generic.test(inferred) &&
+      !/[0-9₹]/.test(inferred) &&
+      !known.name &&
+      !known.cuisine
+        ? inferred
+        : undefined;
+    const dish = known.dish
+      ? specific?.includes(known.dish)
+        ? specific
+        : known.dish
+      : specific;
+    const { cuisine, name } = known;
     const rating = this.text.match(
       /(?:rated?|rating|stars?)\s*(?:at least|above|over)?\s*(\d(?:\.\d)?)/,
     )?.[1];
     if (
-      !constrained &&
+      (!constrained ||
+        !/\b(?:food|meal|lunch|dinner|breakfast|something|anything|snack|khana)\b/.test(
+          this.text,
+        )) &&
       !dish &&
       !cuisine &&
       !name &&
