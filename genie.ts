@@ -8,7 +8,8 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { outputs, Problem, type Tool, type Limits } from "./contracts.js";
 import { intersect, policy } from "./commerce.js";
 import type { Profile } from "./db.js";
-import { numbers, parseRequest, suggest } from "./intent.js";
+import { Planner, enabled } from "./model.js";
+import { numbers, parseRequest } from "./intent.js";
 
 type Cart = z.infer<typeof outputs.view_cart>;
 type Choice = z.infer<typeof outputs.search_restaurants>["restaurants"][number];
@@ -46,6 +47,8 @@ const summary = (cart: Cart) =>
   cart.eta_minutes +
   " min";
 const guidance: Record<string, string> = {
+  MODEL_UNAVAILABLE:
+    "The language model could not complete this turn. Check your cart before retrying.",
   OVER_BUDGET:
     "That would exceed your spending limit. I kept your cart unchanged. Would you like a cheaper option?",
   ALLERGEN_CONFLICT:
@@ -163,6 +166,18 @@ async function respond(
     send("cart", { cart: next });
     return next.lines.length ? review(next) : "Your cart is now empty.";
   };
+  const planner = enabled()
+    ? new Planner(
+        text,
+        cart,
+        profile,
+        state.restrictions ?? {},
+        state.history ?? [],
+        state.options ?? [],
+        send,
+      )
+    : undefined;
+  const ask = async (q: string) => (planner ? planner.clarify(q) : q);
   const choose = text.match(
     /^(?:add|order|choose) (?:the )?(first|second|third|[123])(?: one)?$/,
   );
@@ -176,6 +191,22 @@ async function respond(
       return "Those choices changed. What should I search for again?";
     return change({
       dish_id: option.match.id,
+      quantity: state.quantity,
+      constraints: state.limits,
+    });
+  }
+  if (
+    planner &&
+    state.options &&
+    state.revision === cart.revision &&
+    /^(?:i.ll take|go with|put|add|order|choose) (?:the )?(?:cheapest|fastest|last|middle|top|other|second|first|third)(?: one| option)?$/.test(
+      text,
+    )
+  ) {
+    const choice = await planner.followup(state.options);
+    if (!choice) return "Which of the displayed dishes should I add?";
+    return change({
+      dish_id: choice.match.id,
       quantity: state.quantity,
       constraints: state.limits,
     });
@@ -201,7 +232,8 @@ async function respond(
           !text.includes("paneer") ||
           l.dish.name.toLowerCase().includes("paneer"),
     );
-    if (candidates.length !== 1) return "Which dish would you like to change?";
+    if (candidates.length !== 1)
+      return ask("Which dish would you like to change?");
     const { dish, quantity } = candidates[0];
     if (swap) {
       if (!dish.spice_level)
@@ -235,7 +267,7 @@ async function respond(
   }
   state.options = undefined;
   if (/^(something nice|anything|surprise me|hi|hello)$/.test(text))
-    return "What kind of food are you in the mood for?";
+    return ask("What kind of food are you in the mood for?");
 
   if (/^(order|add|get me) (something|anything)( nice)?$/.test(text))
     return "Which cuisine would you like?";
@@ -248,10 +280,20 @@ async function respond(
   if (/^(?:yes|haan)\b/.test(text))
     return "I paused checkout. What would you like to change?";
 
-  let dish = parsed.dish;
-  let browse = !/^(order|get me|add|i want|bring me)\b/.test(text);
-
+  const browse =
+    !/^(?:please )?(order|get me|add|i want|bring me|i.d like to order|can you order|could you order)\b/.test(
+      text,
+    ) ||
+    /\b(?:show|suggest|recommendations|options|browse|compare|don.t|not yet)\b/.test(
+      text,
+    );
+  const known = { dish: parsed.dish, cuisine, name: restaurant, quantity };
+  const plan = await planner?.search(known, limits);
+  if (plan?.question) return plan.question;
+  const filters = plan?.filters ?? { ...known, ...limits };
+  const dish = filters.dish;
   if (
+    !planner &&
     !restaurant &&
     !dish &&
     !cuisine &&
@@ -259,31 +301,20 @@ async function respond(
       !/\b(something|anything|food|meal|lunch|dinner|breakfast|snack|khana)\b/.test(
         text,
       ))
-  ) {
-    dish = await suggest(text);
-    browse = true;
-    if (!dish) return "What kind of food are you in the mood for?";
-  }
+  )
+    return "What kind of food are you in the mood for?";
   const lighter =
-    /\blight\b/.test(text) && !cuisine
-      ? await call("search_restaurants", {
-          ...limits,
-          dish,
-          name: restaurant,
-          quantity,
-          cuisine: "Healthy",
-        })
+    /\blight\b/.test(text) && !filters.cuisine
+      ? await call("search_restaurants", { ...filters, cuisine: "Healthy" })
       : undefined;
   const list = lighter?.restaurants.length
     ? lighter
-    : await call("search_restaurants", {
-        ...limits,
-        dish,
-        cuisine,
-        name: restaurant,
-        quantity,
-      });
-  const options = list.restaurants.slice(0, 3);
+    : await call("search_restaurants", filters);
+  if (/cheapest|least expensive|lowest price/.test(text))
+    list.restaurants.sort((a, b) => a.match.price - b.match.price);
+  if (/best rated|highest rated/.test(text))
+    list.restaurants.sort((a, b) => b.match.rating - a.match.rating);
+  let options = list.restaurants.slice(0, 3);
   if (!options.length) {
     const exclusions = [
       ...new Set([...profile.allergens, ...(limits.exclude ?? [])]),
@@ -313,6 +344,10 @@ async function respond(
     );
   }
 
+  if (planner && plan?.id) {
+    const selected = await planner.select(plan.id, options, !browse, quantity);
+    options = [selected, ...options.filter((o) => o !== selected)];
+  }
   if (!browse)
     return change({
       dish_id: options[0].match.id,
@@ -321,7 +356,18 @@ async function respond(
     });
   Object.assign(state, { options, quantity, limits, revision: cart.revision });
   send("choices", { options, quantity });
-  return "Here’s what fits. Which would you like to add?";
+  const lead = options[0].match;
+  return planner
+    ? "I’d suggest " +
+        lead.name +
+        " from " +
+        options[0].name +
+        " for ₹" +
+        lead.price * quantity +
+        " in about " +
+        lead.eta_minutes +
+        " minutes. Which would you like to add?"
+    : "Here’s what fits. Which would you like to add?";
 }
 export function genie(app: Express, db: pg.Pool) {
   const sessions = new Map<string, Session>();

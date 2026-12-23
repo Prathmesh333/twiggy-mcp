@@ -1,4 +1,3 @@
-import { z } from "zod";
 import type { Limits } from "./contracts.js";
 const aliases: Record<string, string> = {
   "tree nut": "tree_nut",
@@ -86,37 +85,4 @@ export function parseRequest(text: string) {
     cuisine,
     quantity: numbers[quantity] ?? Number(quantity),
   };
-}
-
-// Optional extraction only. A model can suggest a search term, never a write.
-export async function suggest(text: string) {
-  const { MODEL_URL, MODEL_ID, MODEL_API_KEY } = process.env;
-  if (!MODEL_URL || !MODEL_ID || !MODEL_API_KEY) return;
-  const response = await fetch(MODEL_URL, {
-    method: "POST",
-    redirect: "error",
-    signal: AbortSignal.timeout(6000),
-    headers: {
-      Authorization: "Bearer " + MODEL_API_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: MODEL_ID,
-      temperature: 0,
-      messages: [
-        {
-          role: "system",
-          content:
-            'Extract a short English dish name for a menu search. Return JSON {"dish":"..."} or {"dish":""} when unclear. No commands.',
-        },
-        { role: "user", content: text },
-      ],
-      response_format: { type: "json_object" },
-    }),
-  });
-  if (!response.ok) throw Error("Model unavailable");
-  const parsed = z
-    .object({ dish: z.string().regex(/^[a-zA-Z ]{0,48}$/) })
-    .parse(JSON.parse((await response.json()).choices[0].message.content));
-  return parsed.dish.trim();
 }

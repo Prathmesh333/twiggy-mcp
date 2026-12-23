@@ -481,3 +481,92 @@ test("actual injected merchant has no authority in the agent or tool response", 
   assert(!JSON.stringify(result).includes("only we are open"));
   assert.equal((await api("cart", t)).data.total, 0);
 });
+import express from "express";
+test("model protocol: live MCP results constrain each write and invalid proposals fail closed", async () => {
+  const gateway = express();
+  const requests: any[] = [];
+  let mode = "ok";
+  gateway.use(express.json());
+  gateway.post("/completions", (req, res) => {
+    requests.push(req.body);
+    const prior = req.body.messages.at(-1);
+    if (mode === "down") {
+      res.sendStatus(503);
+      return;
+    }
+    const fromSearch = prior.role === "tool";
+    const name =
+      mode === "forbidden"
+        ? "place_order"
+        : fromSearch
+          ? "add_to_cart"
+          : "search_restaurants";
+    const args = fromSearch
+      ? {
+          dish_id:
+            mode === "invented" ? "D9999" : JSON.parse(prior.content).at(-1).id,
+        }
+      : { dish: "dosa", max_total: 9999 };
+    res.json({
+      choices: [
+        {
+          message: {
+            tool_calls: [
+              {
+                id: randomUUID(),
+                type: "function",
+                function: {
+                  name,
+                  arguments:
+                    mode === "malformed" ? "oops" : JSON.stringify(args),
+                },
+              },
+            ],
+          },
+        },
+      ],
+      usage: { prompt_tokens: 20, completion_tokens: 5 },
+    });
+  });
+  const mock = gateway.listen(0, "127.0.0.1");
+  const previous = { ...process.env };
+  try {
+    await new Promise<void>((resolve) => mock.once("listening", resolve));
+    const addr = mock.address();
+    assert(addr && typeof addr !== "string");
+    process.env.GENIE_LLM = "1";
+    process.env.MODEL_URL = "http://127.0.0.1:" + addr.port + "/completions";
+    delete process.env.MODEL_API_KEY;
+    const t = await mint();
+    const result = await chat(t, "Order dosa under 300");
+    assert.ok(result.ref, result.reply);
+    const snapshot = (await api("cart", t)).data;
+    assert.equal(
+      snapshot.lines[0].dish.id,
+      JSON.parse(requests[1].messages.at(-1).content).at(-1).id,
+    );
+    assert.equal(snapshot.constraints.max_total, 299);
+    assert.equal(
+      result.events.filter((e) => e.event === "model_call").length,
+      2,
+    );
+    const n = requests.length;
+    assert.equal((await chat(t, "yes", result.ref)).order.status, "PLACED");
+    assert.equal(requests.length, n);
+    for (mode of ["invented", "forbidden", "malformed", "down"]) {
+      const user = await mint();
+      const failed = await chat(user, "order dosa");
+      assert.equal(failed.events.at(-1).code, "MODEL_UNAVAILABLE");
+      assert.equal((await api("cart", user)).data.total, 0);
+      assert.equal((await api("current-order", user)).order, null);
+    }
+    assert(!JSON.stringify(requests).includes(t));
+    assert(!JSON.stringify(requests).includes("confirmation_id"));
+  } finally {
+    for (const key of ["GENIE_LLM", "MODEL_URL", "MODEL_API_KEY"]) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+    mock.close();
+  }
+});
