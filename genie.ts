@@ -6,6 +6,8 @@ import { setTimeout as pause } from "node:timers/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { outputs, Problem, type Tool, type Limits } from "./contracts.js";
+import { intersect, policy } from "./commerce.js";
+import type { Profile } from "./db.js";
 import { numbers, parseRequest, suggest } from "./intent.js";
 
 type Cart = z.infer<typeof outputs.view_cart>;
@@ -22,6 +24,7 @@ type Session = {
   revision?: number;
   order?: string;
   pending?: { ref: string; key: string; expires: string; revision: number };
+  restrictions?: Limits;
   touched: number;
 };
 const request = z.strictObject({
@@ -61,8 +64,9 @@ async function respond(
   body: z.infer<typeof request>,
   call: Call,
   send: Send,
-  destination: string,
+  profile: Profile,
 ) {
+  const destination = profile.address ?? profile.city + " city centre";
   const text = body.text
     .toLowerCase()
     .replace(/[.!?]+$/, "")
@@ -94,6 +98,16 @@ async function respond(
   async function review(current: Cart) {
     if (!current.lines.length)
       return "Your cart is empty. What would you like to eat?";
+    const restrictions = state.restrictions ?? {};
+    for (const { dish } of current.lines) {
+      if (policy(dish, profile, restrictions))
+        return "Your cart conflicts with your latest restrictions. Which item should I remove?";
+    }
+    if (
+      current.total > (restrictions.max_total ?? Infinity) ||
+      (current.eta_minutes ?? 0) > (restrictions.max_eta ?? Infinity)
+    )
+      return "Your cart exceeds the latest price or time limit. Which item should I change?";
     const quote = await call("preview_order", {
       expected_revision: current.revision,
     });
@@ -111,6 +125,7 @@ async function respond(
     const placed = await call("place_order", { confirmation_id: pending.key });
     if ("stage" in placed)
       return emitQuote(placed.confirmation_id, placed.expires_at, true);
+    state.restrictions = undefined;
     state.order = placed.order.order_id;
     send("order", { order: placed.order });
     send("cart", { cart: await call("view_cart") });
@@ -136,10 +151,15 @@ async function respond(
   const change = async (args: Record<string, unknown>) => {
     const next = await call("add_to_cart", {
       ...args,
+      constraints: intersect(
+        state.restrictions ?? {},
+        (args.constraints ?? {}) as Limits,
+      ),
       request_id: body.turn_id,
       expected_revision: cart.revision,
     });
     state.options = undefined;
+    if (!next.lines.length) state.restrictions = undefined;
     send("cart", { cart: next });
     return next.lines.length ? review(next) : "Your cart is now empty.";
   };
@@ -163,7 +183,16 @@ async function respond(
   const edit = text.match(
     /^(?:yes,? but )?(make it|add|set|remove) ?(one|two|three|four|five|six|\d+)?(?: more)?(?: (d\d{4}))?$/,
   );
-  const swap = /^(swap|replace) .*(milder|less spicy)/.test(text);
+  const swap = /^(swap|replace) .*(milder|less spicy)$/.test(text);
+  const restaurant = text.match(/\bfrom ([a-z ]+\d+)\b/)?.[1];
+  const parsed = parseRequest(
+    restaurant ? text.replace("from " + restaurant, "") : text,
+  );
+  if (parsed.unsupported)
+    return "I can’t verify all those restrictions from the menu. Which ingredients should I check with you?";
+  const { min_spice, max_spice, ...hard } = parsed.limits;
+  if (!edit) state.restrictions = intersect(state.restrictions ?? {}, hard);
+
   if (edit || swap) {
     const candidates = cart.lines.filter((l) =>
       edit?.[3]
@@ -207,22 +236,26 @@ async function respond(
   state.options = undefined;
   if (/^(something nice|anything|surprise me|hi|hello)$/.test(text))
     return "What kind of food are you in the mood for?";
-  const parsed = parseRequest(text);
+
   if (/^(order|add|get me) (something|anything)( nice)?$/.test(text))
     return "Which cuisine would you like?";
   if (/^(order|add) (the )?(first|second|third)( one)?$/.test(text))
     return "Which menu should I look at first?";
-  const { limits, cuisine, quantity } = parsed;
-  if (parsed.unsupported)
-    return "I can’t verify all those restrictions from the menu. Which ingredients should I check with you?";
+  const { cuisine, quantity } = parsed;
+  const limits = intersect(state.restrictions ?? {}, parsed.limits);
+  if ((limits.max_total ?? 1) < 1 || (limits.max_eta ?? 1) < 1)
+    return "No meal fits that limit. Could you choose a higher limit in a new chat?";
+  if (/^(?:yes|haan)\b/.test(text))
+    return "I paused checkout. What would you like to change?";
+
   let dish = parsed.dish;
   let browse = !/^(order|get me|add|i want|bring me)\b/.test(text);
-  const restaurant = text.match(/\bfrom ([a-z ]+\d+)\b/)?.[1];
+
   if (
     !restaurant &&
     !dish &&
     !cuisine &&
-    (!Object.keys(limits).length ||
+    (!Object.keys(parsed.limits).length ||
       !/\b(something|anything|food|meal|lunch|dinner|breakfast|snack|khana)\b/.test(
         text,
       ))
@@ -231,16 +264,54 @@ async function respond(
     browse = true;
     if (!dish) return "What kind of food are you in the mood for?";
   }
-  const list = await call("search_restaurants", {
-    ...limits,
-    dish,
-    cuisine,
-    name: restaurant,
-    quantity,
-  });
+  const lighter =
+    /\blight\b/.test(text) && !cuisine
+      ? await call("search_restaurants", {
+          ...limits,
+          dish,
+          name: restaurant,
+          quantity,
+          cuisine: "Healthy",
+        })
+      : undefined;
+  const list = lighter?.restaurants.length
+    ? lighter
+    : await call("search_restaurants", {
+        ...limits,
+        dish,
+        cuisine,
+        name: restaurant,
+        quantity,
+      });
   const options = list.restaurants.slice(0, 3);
-  if (!options.length)
-    return "I found no match with your current preferences and budget. Would you like to try another dish?";
+  if (!options.length) {
+    const exclusions = [
+      ...new Set([...profile.allergens, ...(limits.exclude ?? [])]),
+    ];
+    const cap = Math.min(profile.budget, limits.max_total ?? Infinity);
+    const target = restaurant
+      ? "at " + restaurant
+      : "for " +
+        (quantity > 1 ? quantity + " portions of " : "") +
+        (dish ?? cuisine ?? "this request");
+    const details = [
+      profile.city,
+      "₹" + cap + " total",
+      ...(limits.max_eta ? [limits.max_eta + " minutes"] : []),
+      ...(exclusions.length
+        ? ["excluding " + exclusions.join(", ").replaceAll("_", " ")]
+        : []),
+    ];
+    return (
+      "I found no match " +
+      target +
+      " in " +
+      details.join(" · ") +
+      ". Would you like to try another " +
+      (restaurant ? "restaurant" : "dish") +
+      "?"
+    );
+  }
 
   if (!browse)
     return change({
@@ -271,6 +342,7 @@ export function genie(app: Express, db: pg.Pool) {
       state.pending = undefined;
       state.options = undefined;
       state.history = [];
+      state.restrictions = undefined;
     }
     res.sendStatus(204);
   });
@@ -351,13 +423,7 @@ export function genie(app: Express, db: pg.Pool) {
           (result.structuredContent as { data: unknown }).data,
         ) as z.infer<(typeof outputs)[K]>;
       };
-      const reply = await respond(
-        state,
-        body,
-        call,
-        send,
-        p.address ?? p.city + " city centre",
-      );
+      const reply = await respond(state, body, call, send, p);
       for (const delta of reply.match(/\S+\s*/g) ?? []) {
         if (res.destroyed) break;
         send("text_delta", { delta });

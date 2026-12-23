@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Limits } from "./contracts.js";
 const aliases: Record<string, string> = {
+  "tree nut": "tree_nut",
   peanuts: "peanut",
   moongphali: "peanut",
   milk: "dairy",
@@ -13,7 +14,7 @@ const aliases: Record<string, string> = {
 const foods =
   /\b(chicken biryani|paneer biryani|egg fried rice|fried rice|prawn curry|masala dosa|dosa|idli|biryani|paneer|naan|chicken|prawn|pizza|burger|rice|dal|noodles|samosa|sandwich|roll|pasta|cake|gulab jamun|chai|lassi|salad)\b/i;
 const cuisines =
-  /\b(south indian|north indian|chinese|italian|desserts?|bengali|mexican|thai|mughlai)\b/;
+  /\b(street food|healthy|seafood|south indian|north indian|chinese|italian|desserts?|bengali|mexican|thai|mughlai)\b/;
 export const numbers: Record<string, number> = {
   one: 1,
   two: 2,
@@ -24,17 +25,24 @@ export const numbers: Record<string, number> = {
   do: 2,
 };
 export function parseRequest(text: string) {
+  text = text
+    .replace(/(\d),(?=\d{3}\b)/g, "$1")
+    .replace(/\b(?:rs\.?|inr)\s*(?=\d)/g, "₹");
   const limits: Limits = {};
   const amount = text.match(
     /(under|below|less than|up to|within|budget(?: of)?|max)\s*₹?\s*(\d+)\b(?!\s*(?:min|minute))/,
   );
+  const cash = text.match(/₹\s*(\d+)/);
+  if (cash) limits.max_total = Number(cash[1]);
   const hindi = text.match(/(\d+)\s*se kam/);
   if (amount)
     limits.max_total =
       Number(amount[2]) - Number(/under|below|less/.test(amount[1]));
   if (hindi) limits.max_total = Number(hindi[1]) - 1;
   const eta = text.match(/(\d+)\s*min/);
-  if (eta) limits.max_eta = Number(eta[1]);
+  if (eta)
+    limits.max_eta =
+      Number(eta[1]) - Number(/(?:under|less than) \d+\s*min/.test(text));
   if (/\bjain\b/.test(text)) limits.diet = "jain";
   else if (/\beggetarian\b/.test(text)) limits.diet = "eggetarian";
   else if (/\bveg(etarian)?\b/.test(text.replace(/non[- ]veg/g, "")))
@@ -66,7 +74,9 @@ export function parseRequest(text: string) {
     text.match(
       /(?:order |add |get |for |^)(one|two|three|four|five|six|\d+)\b(?!\s*min)/,
     )?.[1] ?? "1";
-  const dish = text.replace(/biryanis/g, "biryani").match(foods)?.[0];
+  const dish = text
+    .replace(/(biryani|dosa|idli|pizza|burger|samosa|prawn)s\b/g, "$1")
+    .match(foods)?.[0];
   let cuisine = text.match(cuisines)?.[0];
   if (cuisine === "dessert") cuisine = "desserts";
   return {

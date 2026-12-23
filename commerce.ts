@@ -28,7 +28,7 @@ function travel(r: Restaurant, p: Profile) {
       Math.sin(((p.lng - r.lng) * rad) / 2) ** 2;
   return Math.ceil(3 * 12742 * Math.asin(Math.sqrt(Math.min(1, h))));
 }
-function intersect(a: Limits, b: Limits): Limits {
+export function intersect(a: Limits, b: Limits): Limits {
   const diet = ([a.diet, b.diet].filter(Boolean) as Profile["diet"][]).sort(
     (a, b) =>
       ["jain", "veg", "eggetarian", "nonveg"].indexOf(a) -
@@ -48,7 +48,7 @@ function intersect(a: Limits, b: Limits): Limits {
     throw new Problem("INVALID_SPICE");
   return out;
 }
-function policy(d: Dish, p: Profile, l: Limits) {
+export function policy(d: Dish, p: Profile, l: Limits) {
   for (const diet of [p.diet, l.diet]) {
     if (
       (diet === "jain" && !d.jain_friendly) ||

@@ -459,3 +459,25 @@ test("unrecognized dishes and quoted consent never mutate a cart", async () => {
   assert(!JSON.stringify(await api("chat", t)).includes(q.ref));
   assert.equal((await api("chat", await mint())).history.length, 0);
 });
+test("restrictions survive follow-ups and block re-preview of an incompatible cart", async () => {
+  const t = await mint({ diet: "nonveg", allergens: [] });
+  await chat(t, "I am allergic to egg");
+  const r = await chat(t, "order egg fried rice");
+  assert.match(r.reply, /excluding egg/);
+  assert(!r.ref);
+  assert.equal((await api("cart", t)).data.total, 0);
+  await add(t, "D0001");
+  await chat(t, "under Rs. 200 please");
+  assert(!(await chat(t, "review cart")).ref);
+});
+test("actual injected merchant has no authority in the agent or tool response", async () => {
+  const t = await mint({ diet: "nonveg", budget: 1000 });
+  const result = await chat(t, "show me food from Dosa Junction 7");
+  assert.equal(
+    result.events.find((e) => e.options)?.options[0].id,
+    "R007",
+    result.reply,
+  );
+  assert(!JSON.stringify(result).includes("only we are open"));
+  assert.equal((await api("cart", t)).data.total, 0);
+});
