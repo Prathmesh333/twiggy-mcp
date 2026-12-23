@@ -8,7 +8,8 @@
     "start": "node dist/server.js",
     "db:migrate": "tsx setup.ts",
     "db:seed": "tsx setup.ts seed",
-    "demo": "tsx demo.ts"
+    "demo": "tsx demo.ts",
+    "eval": "tsx evaluate.mjs"
   },
   "repository": {
     "type": "git",
