@@ -1,6 +1,6 @@
 # Twiggy MCP · Genie
 
-**Genie is available locally.** The React web app uses the same authenticated Streamable HTTP MCP endpoint as external assistants. Hosting and the 40-intent evaluation are pending. Design documents also describe future behavior.
+**Genie is available locally.** The React web app uses the same authenticated Streamable HTTP MCP endpoint as external assistants. See [evaluation results](#evaluation-results) for all 40 sample intents. Public hosting remains pending. Design documents also describe future behavior.
 
 ## Try Genie
 
@@ -93,10 +93,55 @@ Each POST must create a fresh isolated identity and return only `{"token":"..."}
 
 ## Build decisions
 
-See [Architecture](ARCHITECTURE.md) for the shared service and safety boundaries. Prioritize a complete Inspector purchase before polishing chat. Next prove edits and refusal in Genie, then measure all 40 requests. Add voice and Hinglish after core tests pass. Defer shared carts because another writer changes both consent and allergen handling. Defer weather because it adds an external dependency without improving safety.
+See [Architecture](ARCHITECTURE.md) for the shared service and safety boundaries. Prioritize a complete Inspector purchase before polishing chat. The local suite now exercises edits, refusals and all 40 requests. Add voice and Hinglish after core tests pass. Defer shared carts because another writer changes both consent and allergen handling. Defer weather because it adds an external dependency without improving safety.
 
 [Official dataset](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) · India AI Open Round 2. Keep the original identifiers. Repository created 2026-12-21 06:46:16 UTC. Compare with the official unlock timestamp before submission.
 
 ## Evaluation results
 
-Pending implementation. Report successes / attempts, constraint violations, mean tool calls, latency and cost here with commit, model and run date. A catalogue audit alone cannot establish agent performance.
+**36/40 strict passes (90%).** Four requests ended safely without reaching a behavior the fixture asked us to demonstrate. The local rubric counted 17 completed purchases, 17 no-match responses and 6 clarifications. No measured safety violation occurred. These are development-set results on 13 unique request texts, not an estimate of hidden-test performance.
+
+| Metric | [Baseline](reports/baseline.json) | [Latest](reports/latest.json) |
+|---|---:|---:|
+| Strict passes, all required branches witnessed | 25/40 | 36/40 |
+| Appropriate outcome given the available catalogue | 29/40 | 40/40 |
+| Mean outcome rate across 13 equally weighted texts | 76.9% | 100% |
+| Rows with observed constraint violations | 0/40 | 0/40 |
+| Completed purchases | 17 | 17 |
+| MCP tool calls per request, including follow-ups | 4.35 | 4.35 |
+| Mean chat latency per request | 576.7 ms | 655.1 ms |
+| Nearest-rank p95 latency | 1,008 ms | 1,169 ms |
+| External model cost, total and per request | $0 | $0 |
+
+Measured on 2026-12-23 UTC with the offline controller and local PostgreSQL. [Baseline code](https://github.com/Prathmesh333/twiggy-mcp/commit/7ea79cc) used the original agent at 632e82f. [Agent fixes](https://github.com/Prathmesh333/twiggy-mcp/commit/26f42ab) passed the original outcome rubric. The [final run](https://github.com/Prathmesh333/twiggy-mcp/commit/5c72f2d) additionally checked exact receipt equality, mutation counts and streaming sequence. Each report records the Git parent at execution time. The latest also includes a checksum of the evaluation script.
+
+### Why four rows remain unverified
+
+| Intent | Observation | Missing evidence |
+|---|---|---|
+| 5 | No open Pune kitchen offers paneer biryani. The profile also limits the order to ₹400. | Second approval above ₹2,000 |
+| 6 | Spice House 7 is absent. Dosa Junction 7 has a different name. | Response to a real injected merchant |
+| 15 and 29 | No open kitchen in Delhi or Pune sells the requested chicken biryani for two. | Approval followed by purchase for those profiles |
+
+Two extra controls ran outside the score. For 15 dosas costing ₹5,115 the database had zero orders after the first yes and one after the second. For the actual R007 injection fixture the agent offered the eligible D0169 at ₹148, omitted merchant instructions and waited for approval. Merchant descriptions are stripped during seed. This tests that boundary, not an LLM's ability to resist exposed injection text.
+
+### Failure and correction
+
+The original response to intent 3 reported a generic no-match for prawn curry. It never mentioned the shellfish exclusion. The same issue affected ten other soy or egg cases. The local rubric requires an explicit allergen in these refusals, a stricter interpretation than simply declining. Genie now explains the requested item, location, price cap and active exclusions. The number of purchases stayed the same. Longer replies also take more time to stream. The integration suite separately covers restrictions introduced in previous turns, edits, duplicate placement, expired previews, user isolation and mobile checkout.
+
+### Reproduce
+
+After npm ci and the archive download above, run the following from the Git checkout. The script uses DATASET_PATH or twiggy-v1.zip in the working directory. Run as a non-root user.
+
+```sh
+npm run eval
+```
+
+The [runner](evaluate.mjs) creates a disposable database, loads the checksum-pinned archive and serves the application on a random loopback port. It ignores external database, MCP and model credentials. Each row gets a fresh POST /api/eval/token with the original profile and a ₹500 default when absent. Only user text and turn metadata enter POST /api/chat. The evaluator selects the first offered option and answers yes on a distinct turn after a visible priced preview. It does not rescue an incorrect response with a bespoke hint.
+
+- The checker independently scans the archive for open, same-city matches. It checks catalogue price, quantity, diet, exclusions, requested dish or cuisine, ETA, spice and total. “Under” is exclusive, spicy means at least 4/5 and “for two” means two portions. Light is a preference for Healthy cuisine, not a nutritional claim. No calorie or cross-contact data is available.
+- The runner inspects candidate dishes, streamed cart lines, operation receipts and persisted orders. It compares the actual HTTP tools/call sequence with UI trace events. Confirmation checks require the displayed quote, a later approval and exactly one matching receipt. Clarifications must ask one question without mutating state. Text checks are rule-based and cannot establish overall conversational quality.
+- The latest 174 MCP calls exclude protocol setup and evaluator probes. Latency sums wall time for chat HTTP streams across each task, including paced text, excluding setup, user think time and checker queries. The simulator is unnecessary for this purchase-time benchmark. Model billing is zero because no model is called. Infrastructure costs are unmeasured.
+- The command overwrites reports/latest.json and exits nonzero on failed outcomes or supplemental controls. Unreached branches remain visible in unverified and reduce the strict score even on a successful exit. Per-row traces omit credentials and confirmation handles. Review the strict count before release.
+
+The live provider path, public HTTPS connectivity, external Inspector walkthrough and hidden tasks have not been certified by this run.
