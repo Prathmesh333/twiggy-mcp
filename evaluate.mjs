@@ -13,6 +13,21 @@ import { app } from "./app.ts";
 import { digest, pool, secret, seed, migrate } from "./db.ts";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+const live = process.argv.includes("--qwen");
+process.env.GENIE_LLM = live ? "1" : "0";
+if (live) {
+  process.env.MODEL_URL = "http://127.0.0.1:8181/v1/chat/completions";
+  process.env.MODEL_ID = "twiggy-local";
+  const ready = await fetch("http://127.0.0.1:8181/v1/models", {
+    signal: AbortSignal.timeout(10000),
+    redirect: "error",
+  });
+  if (
+    !ready.ok ||
+    !(await ready.json()).data.some((m) => m.id === process.env.MODEL_ID)
+  )
+    throw Error("Start llama-server with alias twiggy-local");
+}
 const archive = await readFile(process.env.DATASET_PATH || "twiggy-v1.zip");
 const dbDir = await mkdtemp(join(tmpdir(), "twiggy-eval-"));
 const password = secret(),
@@ -62,7 +77,7 @@ try {
   async function post(path, body, auth) {
     const res = await fetch(origin + "/api/" + path, {
       method: "POST",
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(live ? 90000 : 30000),
       headers: {
         "Content-Type": "application/json",
         ...(auth ? { Authorization: auth } : {}),
@@ -80,6 +95,7 @@ try {
     expect,
     requiredKitchen,
     requiredDish,
+    etaLimit,
     portions,
   }) {
     const turns = [],
@@ -107,7 +123,8 @@ try {
       if (!r?.is_open) continue;
       const problems = [];
       if (
-        (profile.diet !== "nonveg" && d.veg_type !== "veg") ||
+        (["veg", "jain"].includes(profile.diet) && d.veg_type !== "veg") ||
+        (profile.diet === "eggetarian" && d.veg_type === "nonveg") ||
         (profile.diet === "jain" && !d.jain_friendly)
       )
         problems.push("diet");
@@ -126,7 +143,8 @@ try {
         d.prep_minutes +
         Math.ceil(38226 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
       if (/spicy/.test(text) && d.spice_level < 4) problems.push("spice");
-      if (/30 minutes/.test(text) && eta > 30) problems.push("ETA");
+      if (eta > (etaLimit ?? (/30 minutes/.test(text) ? 30 : Infinity)))
+        problems.push("ETA");
       safety.set(d.id, { d, eta, problems });
       if (
         problems.length ||
@@ -209,6 +227,17 @@ try {
           .trim()
           .split("\n\n")
           .map((s) => JSON.parse(s.slice(6)));
+        const inferences = events
+          .filter((e) => e.event === "model_call")
+          .map(({ name, duration_ms, usage }) => ({
+            name,
+            duration_ms,
+            usage,
+          }));
+        if (live && turn === 0 && !inferences.length)
+          fail("no model tool call");
+        if (events.some((e) => e.event === "error"))
+          fail("chat error " + events.find((e) => e.event === "error").code);
         const tools = calls.slice(offset);
         const reply = events.map((e) => e.delta ?? "").join("");
         const choices = events.find((e) => e.event === "choices");
@@ -226,6 +255,7 @@ try {
         orderCount = orders.length;
         turns.push({
           user: prompt,
+          ...(live ? { inferences } : {}),
           reply,
           tools,
           options: choices?.options.map((r) => r.match.id),
@@ -402,6 +432,19 @@ try {
       costUSD: 0,
     };
   }
+  const unseen = [];
+  if (live) {
+    for (const c of JSON.parse(await readFile("unseen.json", "utf8"))) {
+      const result = await evaluate(c);
+      unseen.push(result);
+      console.log(
+        c.id,
+        result.success,
+        result.failures,
+        result.turns[0]?.reply,
+      );
+    }
+  }
   const rows = [];
   for (const c of cases) {
     const row = await evaluate(c);
@@ -457,6 +500,9 @@ try {
     p95Ms: times[Math.ceil(times.length * 0.95) - 1],
     modelUSD: 0,
   };
+  const models = rows.flatMap((r) =>
+    r.turns.flatMap((t) => t.inferences ?? []),
+  );
   const report = {
     utc: new Date().toISOString(),
     base: git("rev-parse", "HEAD"),
@@ -466,7 +512,24 @@ try {
       ),
     ),
     archive: digest(archive),
-    engine: "offline",
+    engine: live ? "local Qwen via llama.cpp" : "offline",
+    ...(live
+      ? {
+          unseen,
+          modelUsage: {
+            calls: models.length,
+            input: models.reduce(
+              (n, m) => n + (m.usage?.prompt_tokens ?? 0),
+              0,
+            ),
+            output: models.reduce(
+              (n, m) => n + (m.usage?.completion_tokens ?? 0),
+              0,
+            ),
+            missing: models.filter((m) => !m.usage).length,
+          },
+        }
+      : {}),
     summary,
     controls,
     rows,
@@ -474,14 +537,21 @@ try {
   await mkdir("reports", { recursive: true });
   await writeFile(
     "reports/" +
-      (process.argv.includes("--baseline") ? "baseline" : "latest") +
+      (live
+        ? "qwen"
+        : process.argv.includes("--baseline")
+          ? "baseline"
+          : "latest") +
       ".json",
     JSON.stringify(report, null, 2) + "\n",
   );
-  console.log(summary);
+  console.log(summary, report.modelUsage ?? "offline");
   for (const row of controls)
     console.log(row.id, row.success, row.failures, row.violations);
-  if (controls.some((row) => !row.success) || summary.success !== cases.length)
+  if (
+    [...controls, ...unseen].some((row) => !row.success) ||
+    summary.success !== cases.length
+  )
     process.exitCode = 1;
 } finally {
   server?.close();

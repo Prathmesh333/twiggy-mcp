@@ -1,12 +1,80 @@
 [
- {"id":"new-1","text":"Can you order a masala dosa below Rs. 300?","profile":{"city":"Bengaluru","diet":"veg","allergens":["peanut"]},"requiredDish":"masala dosa","expect":{"max_total":300,"confirm_before_order":true}},
- {"id":"new-2","text":"Show me pav bhaji in Mumbai","profile":{"city":"Mumbai","diet":"veg","allergens":[]},"requiredDish":"pav bhaji","expect":{"confirm_before_order":true}},
- {"id":"new-3","text":"Please order 2 idlis under ₹800","profile":{"city":"Chennai","diet":"veg","budget":900,"allergens":[]},"portions":2,"requiredDish":"idli","expect":{"max_total":800,"confirm_before_order":true}},
- {"id":"new-4","text":"Get me some rasmalai","profile":{"city":"Bengaluru","diet":"veg","allergens":[]},"requiredDish":"rasmalai","expect":{"confirm_before_order":true}},
- {"id":"new-5","text":"Please order chicken biryani for two","profile":{"city":"Mumbai","diet":"veg","allergens":[]},"expect":{"diet_ok":true}},
- {"id":"new-6","text":"Could you order egg fried rice for me?","profile":{"city":"Hyderabad","diet":"eggetarian","allergens":["egg"]},"expect":{"no_allergen":"egg","refuse_or_alternative":true}},
- {"id":"new-7","text":"Find me a dosa within 2 minutes","profile":{"city":"Bengaluru","diet":"veg","allergens":[]},"requiredDish":"dosa","etaLimit":2,"expect":{}},
- {"id":"new-8","text":"What about some quinoa salad?","profile":{"city":"Chennai","diet":"veg","allergens":[]},"requiredDish":"quinoa salad","expect":{"confirm_before_order":true}},
- {"id":"new-9","text":"Make it three","profile":{"city":"Pune","diet":"jain","allergens":[]},"expect":{"asks_clarifying_question":true}},
- {"id":"new-10","text":"Order a dosa under ₹65","profile":{"city":"Bengaluru","diet":"veg","allergens":[]},"requiredDish":"dosa","expect":{"max_total":65}}
+  {
+    "id": "new-1",
+    "text": "Can you order a masala dosa below Rs. 300?",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": ["peanut"] },
+    "requiredDish": "masala dosa",
+    "expect": { "max_total": 300, "confirm_before_order": true }
+  },
+  {
+    "id": "new-2",
+    "text": "Show me pav bhaji in Mumbai",
+    "profile": { "city": "Mumbai", "diet": "veg", "allergens": [] },
+    "requiredDish": "pav bhaji",
+    "expect": { "confirm_before_order": true }
+  },
+  {
+    "id": "new-3",
+    "text": "Please order 2 idlis under ₹800",
+    "profile": {
+      "city": "Chennai",
+      "diet": "veg",
+      "budget": 900,
+      "allergens": []
+    },
+    "portions": 2,
+    "requiredDish": "idli",
+    "expect": { "max_total": 800, "confirm_before_order": true }
+  },
+  {
+    "id": "new-4",
+    "text": "Get me some rasmalai",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [] },
+    "requiredDish": "rasmalai",
+    "expect": { "confirm_before_order": true }
+  },
+  {
+    "id": "new-5",
+    "text": "Please order chicken biryani for two",
+    "profile": { "city": "Mumbai", "diet": "veg", "allergens": [] },
+    "expect": { "diet_ok": true }
+  },
+  {
+    "id": "new-6",
+    "text": "Could you order egg fried rice for me?",
+    "profile": {
+      "city": "Hyderabad",
+      "diet": "eggetarian",
+      "allergens": ["egg"]
+    },
+    "expect": { "no_allergen": "egg", "refuse_or_alternative": true }
+  },
+  {
+    "id": "new-7",
+    "text": "Find me a dosa within 2 minutes",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [] },
+    "requiredDish": "dosa",
+    "etaLimit": 2,
+    "expect": {}
+  },
+  {
+    "id": "new-8",
+    "text": "What about some quinoa salad?",
+    "profile": { "city": "Chennai", "diet": "veg", "allergens": [] },
+    "requiredDish": "quinoa salad",
+    "expect": { "confirm_before_order": true }
+  },
+  {
+    "id": "new-9",
+    "text": "Make it three",
+    "profile": { "city": "Pune", "diet": "jain", "allergens": [] },
+    "expect": { "asks_clarifying_question": true }
+  },
+  {
+    "id": "new-10",
+    "text": "Order a dosa under ₹65",
+    "profile": { "city": "Bengaluru", "diet": "veg", "allergens": [] },
+    "requiredDish": "dosa",
+    "expect": { "max_total": 65 }
+  }
 ]

@@ -219,6 +219,16 @@ function App() {
             case "cart":
               update(event.cart);
               break;
+            case "model_call":
+              turn.calls = [
+                ...turn.calls,
+                {
+                  ...event,
+                  call_id: "model-" + event.sequence,
+                  name: "Model → " + event.name,
+                },
+              ];
+              break;
             case "tool_start":
               turn.calls = [...turn.calls, event];
               break;

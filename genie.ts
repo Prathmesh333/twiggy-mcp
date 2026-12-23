@@ -402,6 +402,12 @@ export function genie(app: Express, db: pg.Pool) {
     let sequence = 0;
     const send: Send = (event, data) => {
       if (event === "tool_end") calls.push(data);
+      if (event === "model_call")
+        calls.push({
+          name: "Model → " + data.name,
+          call_id: randomUUID(),
+          duration_ms: data.duration_ms,
+        });
       if (!res.destroyed)
         res.write(
           "data: " +

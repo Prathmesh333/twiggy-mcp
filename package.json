@@ -9,7 +9,11 @@
     "db:migrate": "tsx setup.ts",
     "db:seed": "tsx setup.ts seed",
     "demo": "tsx demo.ts",
-    "eval": "tsx evaluate.mjs"
+    "eval": "tsx evaluate.mjs",
+    "eval:qwen": "tsx evaluate.mjs --qwen",
+    "model": "node local-model.mjs",
+    "ask": "node ask.mjs",
+    "demo:qwen": "tsx qwen-demo.ts"
   },
   "repository": {
     "type": "git",
