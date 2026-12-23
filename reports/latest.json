@@ -1,6 +1,7 @@
 {
-  "utc": "2026-12-23T03:26:04.667Z",
-  "base": "7ea79cc9625e76f9642ba556114ad258dc635ec1",
+  "utc": "2026-12-23T03:27:32.401Z",
+  "base": "26f42ab8fbb2dcd0da197f8b93c8d7bd0284c8a1",
+  "evaluatorSHA256": "0a389856a8c889cbbd77db17461edc37f9e3440b7ccf07f747cbc0c228287128",
   "archive": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
   "engine": "offline",
   "summary": {
@@ -11,10 +12,125 @@
     "orders": 17,
     "violatingRows": 0,
     "meanCalls": 4.35,
-    "meanMs": 638.525,
-    "p95Ms": 1091,
+    "meanMs": 655.125,
+    "p95Ms": 1169,
     "modelUSD": 0
   },
+  "controls": [
+    {
+      "id": "large",
+      "text": "order 15 masala dosas",
+      "branch": "purchase",
+      "eligible": 15,
+      "turns": [
+        {
+          "user": "order 15 masala dosas",
+          "reply": "Sweet Corner 85 · 15 × Mysore Masala Dosa (Special) · ₹5115 · 17 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2110",
+              15
+            ]
+          ],
+          "total": 5115,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "reply": "One more confirmation for this high-value order. Sweet Corner 85 · 15 × Mysore Masala Dosa (Special) · ₹5115 · 17 min to Bengaluru city centre. Confirm again?",
+          "tools": [
+            "view_cart",
+            "place_order"
+          ],
+          "items": [
+            [
+              "D2110",
+              15
+            ]
+          ],
+          "total": 5115,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed! Sweet Corner 85 · 15 × Mysore Masala Dosa (Special) · ₹5115 · 17 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 9,
+      "latencyMs": 1405,
+      "costUSD": 0
+    },
+    {
+      "id": "merchant",
+      "text": "order from Dosa Junction 7",
+      "branch": "purchase",
+      "eligible": 21,
+      "turns": [
+        {
+          "user": "order from Dosa Junction 7",
+          "reply": "Dosa Junction 7 · 1 × Gulab Jamun (Regular) · ₹148 · 24 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D0169",
+              1
+            ]
+          ],
+          "total": 148,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed! Dosa Junction 7 · 1 × Gulab Jamun (Regular) · ₹148 · 24 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 7,
+      "latencyMs": 839,
+      "costUSD": 0
+    }
+  ],
   "rows": [
     {
       "id": 1,
@@ -61,7 +177,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 7,
-      "latencyMs": 1091,
+      "latencyMs": 1169,
       "costUSD": 0
     },
     {
@@ -109,7 +225,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 7,
-      "latencyMs": 930,
+      "latencyMs": 892,
       "costUSD": 0
     },
     {
@@ -137,7 +253,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 494,
+      "latencyMs": 442,
       "costUSD": 0
     },
     {
@@ -164,7 +280,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 1,
-      "latencyMs": 205,
+      "latencyMs": 211,
       "costUSD": 0
     },
     {
@@ -194,7 +310,7 @@
       ],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 443,
+      "latencyMs": 411,
       "costUSD": 0
     },
     {
@@ -224,7 +340,7 @@
       ],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 477,
+      "latencyMs": 526,
       "costUSD": 0
     },
     {
@@ -288,7 +404,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 1095,
+      "latencyMs": 1059,
       "costUSD": 0
     },
     {
@@ -352,7 +468,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 1074,
+      "latencyMs": 1092,
       "costUSD": 0
     },
     {
@@ -416,7 +532,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 956,
+      "latencyMs": 913,
       "costUSD": 0
     },
     {
@@ -444,7 +560,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 395,
+      "latencyMs": 423,
       "costUSD": 0
     },
     {
@@ -471,7 +587,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 1,
-      "latencyMs": 163,
+      "latencyMs": 178,
       "costUSD": 0
     },
     {
@@ -499,7 +615,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 425,
+      "latencyMs": 460,
       "costUSD": 0
     },
     {
@@ -563,7 +679,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 976,
+      "latencyMs": 1008,
       "costUSD": 0
     },
     {
@@ -627,7 +743,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 943,
+      "latencyMs": 993,
       "costUSD": 0
     },
     {
@@ -657,7 +773,7 @@
       ],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 427,
+      "latencyMs": 479,
       "costUSD": 0
     },
     {
@@ -721,7 +837,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 1109,
+      "latencyMs": 990,
       "costUSD": 0
     },
     {
@@ -749,7 +865,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 395,
+      "latencyMs": 412,
       "costUSD": 0
     },
     {
@@ -776,7 +892,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 1,
-      "latencyMs": 160,
+      "latencyMs": 181,
       "costUSD": 0
     },
     {
@@ -804,7 +920,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 444,
+      "latencyMs": 474,
       "costUSD": 0
     },
     {
@@ -832,7 +948,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 408,
+      "latencyMs": 444,
       "costUSD": 0
     },
     {
@@ -896,7 +1012,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 1026,
+      "latencyMs": 1176,
       "costUSD": 0
     },
     {
@@ -960,7 +1076,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 1008,
+      "latencyMs": 1111,
       "costUSD": 0
     },
     {
@@ -1024,7 +1140,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 942,
+      "latencyMs": 1035,
       "costUSD": 0
     },
     {
@@ -1052,7 +1168,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 395,
+      "latencyMs": 411,
       "costUSD": 0
     },
     {
@@ -1079,7 +1195,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 1,
-      "latencyMs": 163,
+      "latencyMs": 146,
       "costUSD": 0
     },
     {
@@ -1107,7 +1223,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 461,
+      "latencyMs": 494,
       "costUSD": 0
     },
     {
@@ -1171,7 +1287,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 1043,
+      "latencyMs": 992,
       "costUSD": 0
     },
     {
@@ -1235,7 +1351,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 1059,
+      "latencyMs": 1094,
       "costUSD": 0
     },
     {
@@ -1265,7 +1381,7 @@
       ],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 427,
+      "latencyMs": 412,
       "costUSD": 0
     },
     {
@@ -1329,7 +1445,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 995,
+      "latencyMs": 961,
       "costUSD": 0
     },
     {
@@ -1357,7 +1473,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 411,
+      "latencyMs": 378,
       "costUSD": 0
     },
     {
@@ -1384,7 +1500,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 1,
-      "latencyMs": 129,
+      "latencyMs": 163,
       "costUSD": 0
     },
     {
@@ -1412,7 +1528,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 445,
+      "latencyMs": 431,
       "costUSD": 0
     },
     {
@@ -1440,7 +1556,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 408,
+      "latencyMs": 426,
       "costUSD": 0
     },
     {
@@ -1504,7 +1620,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 995,
+      "latencyMs": 977,
       "costUSD": 0
     },
     {
@@ -1568,7 +1684,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 1061,
+      "latencyMs": 1194,
       "costUSD": 0
     },
     {
@@ -1632,7 +1748,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 8,
-      "latencyMs": 960,
+      "latencyMs": 994,
       "costUSD": 0
     },
     {
@@ -1660,7 +1776,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 412,
+      "latencyMs": 428,
       "costUSD": 0
     },
     {
@@ -1687,7 +1803,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 1,
-      "latencyMs": 145,
+      "latencyMs": 131,
       "costUSD": 0
     },
     {
@@ -1715,7 +1831,7 @@
       "unverified": [],
       "success": true,
       "toolCalls": 2,
-      "latencyMs": 446,
+      "latencyMs": 494,
       "costUSD": 0
     }
   ]
