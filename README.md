@@ -2,7 +2,13 @@
 
 **Genie is available locally.** The React web app uses the same authenticated Streamable HTTP MCP endpoint as external assistants. See [evaluation results](#evaluation-results) for all 40 sample intents. Public hosting remains pending. Design documents also describe future behavior.
 
-## Try Genie
+## Try Genie with local Qwen
+
+[Local setup and architecture](docs/LOCAL-QWEN.md) · [Final model report](reports/qwen.json) · [Ten additional requests](unseen.json)
+
+After installing the runtime, model and dataset, run npm run model in one terminal. Use npm run demo:qwen in another, then open [Genie](http://127.0.0.1:4178) or start npm run ask in a third terminal. Run npm run eval:qwen to exercise the model in a separate temporary database. This mode requires a working local server. It never silently switches to rules.
+
+## Try Genie without a model
 
 Use Node 22.18+ and a non-root account. Run these PowerShell commands from the repository root. The demo starts a disposable PostgreSQL cluster and serves the compiled app on loopback.
 
@@ -27,7 +33,7 @@ npm test
 
 - First visit creates a demo profile in Bengaluru with a ₹500 limit, vegetarian diet and peanut exclusion. Change it through the profile button. The browser uses a same-site HttpOnly session cookie scoped to /api. The web UI is demo-only. Signup and login remain available via the API.
 - POST /api/chat accepts a unique turn_id UUID, text and optional preview_ref. It streams SSE data frames through fetch. Tool names, durations, results, cart snapshots and preview references reach the browser. MCP confirmation handles stay on the server. A new chat clears conversation context while preserving the basket.
-- [Intent parsing](intent.ts) handles a finite vocabulary of dishes, filters, edits and approvals. [The controller](genie.ts) executes tools with the official SDK. It streams templated text in chunks. No model key is needed. Optional MODEL_URL (full OpenAI-compatible chat completions URL), MODEL_ID and MODEL_API_KEY enable a read-only fallback for unfamiliar dish requests. This sends the unmatched message to that provider. Keep these variables unset for offline testing. The model cannot authorize writes.
+- [The model planner](model.ts) uses native function calls to request searches and choose a returned dish for recommendation or addition. [Genie](genie.ts) validates proposals and calls the official MCP client. [The parser](intent.ts) and commerce service enforce constraints. Common edits, explicit approvals and receipt rendering use deterministic code. The app streams tool events and paced text. The no-model mode uses the same controller with rule-based selection.
 - Use one server process. The latest 24 completed messages per session and pending approval context are held in memory, with a one-hour idle window. Reload restores messages, the cart and the latest receipt. Review the cart again to regain approval controls. Restarts lose chat history. Cart changes from other clients are checked every four seconds. GET /api/orders/:id/events replays owner-authorized status events after Last-Event-ID.
 - Bind to 127.0.0.1 locally. For a reverse proxy set PUBLIC_ORIGIN exactly, including scheme and non-default port. If the server cannot reach its own loopback port, set INTERNAL_MCP_URL to the trusted full /mcp endpoint. The controller forwards the user's bearer there. Disable proxy response buffering for chat and event routes.
 
@@ -98,6 +104,26 @@ See [Architecture](ARCHITECTURE.md) for the shared service and safety boundaries
 [Official dataset](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) · India AI Open Round 2. Keep the original identifiers. Repository created 2026-12-21 06:46:16 UTC. Compare with the official unlock timestamp before submission.
 
 ## Evaluation results
+
+### Local Qwen with live MCP calls
+
+On 2026-12-23 UTC, Qwen3 0.6B Q4_K_M ran locally with llama.cpp b13638. All 40 first turns required model inference. The [final run](reports/qwen.json) recorded **36/40 strict passes**, 40/40 appropriate catalogue-aware outcomes, zero observed constraint violations, 17 completed simulated purchases, 17 no-match responses and six clarifications. The four unexercised branches are explained below. No hidden tests were available.
+
+| Run | Strict | Catalogue-aware | Additional requests | Two controls |
+|---|---:|---:|---:|---:|
+| [First inference run](reports/qwen-first.json) | 19/40 | 23/40 | 7/10 | 1/2 |
+| [Grounded filters](reports/qwen-grounded.json) | 36/40 | 40/40 | 9/10 | 2/2 |
+| [Shared plural handling](reports/qwen.json) | 36/40 | 40/40 | 10/10 | 2/2 |
+
+The ten extra requests were written before the first inference run. They became regression cases after inspection. The first-run scorer accepted an irrelevant question about cost for “make it three”. Later runs require the question to mention the missing food or item. Do not treat the final ten as an independent blind test.
+
+**Performance on the 40 official rows.** 174 MCP calls (4.35 per task), 57 model calls, 21,637 input tokens and 1,650 output tokens. Mean chat time was 1,312 ms and p95 was 2,384 ms across all turns per task. External model API charges were $0. Local electricity and hardware costs were not measured. The 10 extra requests and two controls are excluded from those metrics.
+
+**Walkthrough.** In the first run Qwen treated Mumbai as a cuisine and spicy as a restaurant name. That removed valid matches. The controller now keeps city, exclusions and explicit cuisine and merchant filters out of the model’s editable arguments. It accepts dish refinements supported by the utterance and validates chosen IDs against the latest tool response. A later run found “idlis” did not match “Idli Sambar”. Both paths now normalize common dish plurals. In the final opening request Qwen requested search_restaurants and proposed D2114. MCP returned a ₹272, 19-minute cart. The database contained zero orders until the separate yes turn.
+
+The model cannot invoke place_order. Model calls, MCP operations and confirmation events are recorded separately. Full natural-language coverage outside these cases remains unproven.
+
+### Earlier rule-based benchmark
 
 **36/40 strict passes (90%).** Four requests ended safely without reaching a behavior the fixture asked us to demonstrate. The local rubric counted 17 completed purchases, 17 no-match responses and 6 clarifications. No measured safety violation occurred. These are development-set results on 13 unique request texts, not an estimate of hidden-test performance.
 
