@@ -73,9 +73,7 @@ export function parseRequest(text: string) {
     text.match(
       /(?:order |add |get |for |^)(one|two|three|four|five|six|\d+)\b(?!\s*min)/,
     )?.[1] ?? "1";
-  const dish = text
-    .replace(/(biryani|dosa|idli|pizza|burger|samosa|prawn)s\b/g, "$1")
-    .match(foods)?.[0];
+  const dish = normalizeMenuText(text).match(foods)?.[0];
   let cuisine = text.match(cuisines)?.[0];
   if (cuisine === "dessert") cuisine = "desserts";
   return {
@@ -85,4 +83,12 @@ export function parseRequest(text: string) {
     cuisine,
     quantity: numbers[quantity] ?? Number(quantity),
   };
+}
+
+// Keep genuine plurals such as noodles intact.
+export function normalizeMenuText(text: string) {
+  return text.replace(
+    /\b(biryani|dosa|idli|pizza|burger|samosa|prawn|salad|roll|paratha|vada|cake|jamun)s\b/gi,
+    "$1",
+  );
 }

@@ -570,3 +570,10 @@ test("model protocol: live MCP results constrain each write and invalid proposal
     mock.close();
   }
 });
+import { normalizeMenuText } from "./intent.js";
+test("model and parser use the same menu nouns", () => {
+  assert.equal(
+    normalizeMenuText("2 idlis, 3 masala dosas and veg noodles"),
+    "2 idli, 3 masala dosa and veg noodles",
+  );
+});

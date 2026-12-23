@@ -1,0 +1,3010 @@
+{
+  "utc": "2026-12-23T03:47:47.086Z",
+  "base": "79e21b7255fa1f385d517bd1d780d6536267b22e",
+  "evaluatorSHA256": "c2e0968f07fe9c6ad2039932a74127e3e52e89cbb40c830ffecd1063d771bd93",
+  "archive": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+  "engine": "local Qwen via llama.cpp",
+  "unseen": [
+    {
+      "id": "new-1",
+      "text": "Can you order a masala dosa below Rs. 300?",
+      "branch": "purchase",
+      "eligible": 5,
+      "turns": [
+        {
+          "user": "Can you order a masala dosa below Rs. 300?",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 474,
+              "usage": {
+                "prompt_tokens": 351,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "add_to_cart",
+              "duration_ms": 354,
+              "usage": {
+                "prompt_tokens": 448,
+                "completion_tokens": 26
+              }
+            }
+          ],
+          "reply": "Sweet Corner 85 · 1 × Masala Dosa (Large) · ₹272 · 19 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2118",
+              1
+            ]
+          ],
+          "total": 272,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Sweet Corner 85 · 1 × Masala Dosa (Large) · ₹272 · 19 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 7,
+      "latencyMs": 2058,
+      "costUSD": 0
+    },
+    {
+      "id": "new-2",
+      "text": "Show me pav bhaji in Mumbai",
+      "branch": "purchase",
+      "eligible": 9,
+      "turns": [
+        {
+          "user": "Show me pav bhaji in Mumbai",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 367,
+              "usage": {
+                "prompt_tokens": 409,
+                "completion_tokens": 33
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 337,
+              "usage": {
+                "prompt_tokens": 434,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Pav Bhaji (Special) from Spice Point 50 for ₹170 in about 18 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D1250",
+            "D0190"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Spice Point 50 · 1 × Pav Bhaji (Special) · ₹170 · 18 min to Mumbai city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D1250",
+              1
+            ]
+          ],
+          "total": 170,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Spice Point 50 · 1 × Pav Bhaji (Special) · ₹170 · 18 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2247,
+      "costUSD": 0
+    },
+    {
+      "id": "new-3",
+      "text": "Please order 2 idlis under ₹800",
+      "branch": "purchase",
+      "eligible": 13,
+      "turns": [
+        {
+          "user": "Please order 2 idlis under ₹800",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 339,
+              "usage": {
+                "prompt_tokens": 343,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "add_to_cart",
+              "duration_ms": 382,
+              "usage": {
+                "prompt_tokens": 494,
+                "completion_tokens": 26
+              }
+            }
+          ],
+          "reply": "Tiffin Junction 90 · 2 × Idli Sambar · ₹544 · 16 min to Chennai city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2227",
+              2
+            ]
+          ],
+          "total": 544,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Tiffin Junction 90 · 2 × Idli Sambar · ₹544 · 16 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 7,
+      "latencyMs": 1771,
+      "costUSD": 0
+    },
+    {
+      "id": "new-4",
+      "text": "Get me some rasmalai",
+      "branch": "purchase",
+      "eligible": 25,
+      "turns": [
+        {
+          "user": "Get me some rasmalai",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 303,
+              "usage": {
+                "prompt_tokens": 410,
+                "completion_tokens": 24
+              }
+            },
+            {
+              "name": "add_to_cart",
+              "duration_ms": 370,
+              "usage": {
+                "prompt_tokens": 488,
+                "completion_tokens": 26
+              }
+            }
+          ],
+          "reply": "Dosa Junction 7 · 1 × Rasmalai (Combo) · ₹148 · 24 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D0158",
+              1
+            ]
+          ],
+          "total": 148,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Dosa Junction 7 · 1 × Rasmalai (Combo) · ₹148 · 24 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 7,
+      "latencyMs": 1779,
+      "costUSD": 0
+    },
+    {
+      "id": "new-5",
+      "text": "Please order chicken biryani for two",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "Please order chicken biryani for two",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 357,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 34
+              }
+            }
+          ],
+          "reply": "I found no match for 2 portions of chicken biryani in Mumbai · ₹500 total. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 1008,
+      "costUSD": 0
+    },
+    {
+      "id": "new-6",
+      "text": "Could you order egg fried rice for me?",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "Could you order egg fried rice for me?",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 208,
+              "usage": {
+                "prompt_tokens": 342,
+                "completion_tokens": 23
+              }
+            }
+          ],
+          "reply": "I found no match for egg fried rice in Hyderabad · ₹500 total · excluding egg. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 895,
+      "costUSD": 0
+    },
+    {
+      "id": "new-7",
+      "text": "Find me a dosa within 2 minutes",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "Find me a dosa within 2 minutes",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 339,
+              "usage": {
+                "prompt_tokens": 343,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "I found no match for dosa in Bengaluru · ₹500 total · 2 minutes. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 914,
+      "costUSD": 0
+    },
+    {
+      "id": "new-8",
+      "text": "What about some quinoa salad?",
+      "branch": "purchase",
+      "eligible": 19,
+      "turns": [
+        {
+          "user": "What about some quinoa salad?",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 273,
+              "usage": {
+                "prompt_tokens": 338,
+                "completion_tokens": 32
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 355,
+              "usage": {
+                "prompt_tokens": 487,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Quinoa Salad (Regular) from Tiffin Corner 54 for ₹270 in about 26 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D1334",
+            "D2538",
+            "D0747"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Tiffin Corner 54 · 1 × Quinoa Salad (Regular) · ₹270 · 26 min to Chennai city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D1334",
+              1
+            ]
+          ],
+          "total": 270,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Tiffin Corner 54 · 1 × Quinoa Salad (Regular) · ₹270 · 26 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2251,
+      "costUSD": 0
+    },
+    {
+      "id": "new-9",
+      "text": "Make it three",
+      "branch": "clarify",
+      "eligible": 113,
+      "turns": [
+        {
+          "user": "Make it three",
+          "inferences": [
+            {
+              "name": "clarify",
+              "duration_ms": 302,
+              "usage": {
+                "prompt_tokens": 265,
+                "completion_tokens": 32
+              }
+            }
+          ],
+          "reply": "Which dish would you like to change?",
+          "tools": [
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 1,
+      "latencyMs": 464,
+      "costUSD": 0
+    },
+    {
+      "id": "new-10",
+      "text": "Order a dosa under ₹65",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "Order a dosa under ₹65",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 280,
+              "usage": {
+                "prompt_tokens": 342,
+                "completion_tokens": 30
+              }
+            }
+          ],
+          "reply": "I found no match for dosa in Bengaluru · ₹64 total. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 772,
+      "costUSD": 0
+    }
+  ],
+  "modelUsage": {
+    "calls": 57,
+    "input": 21637,
+    "output": 1650,
+    "missing": 0
+  },
+  "summary": {
+    "attempts": 40,
+    "success": 40,
+    "fullyExercised": 36,
+    "macro": 1,
+    "orders": 17,
+    "violatingRows": 0,
+    "meanCalls": 4.35,
+    "meanMs": 1312.425,
+    "p95Ms": 2384,
+    "modelUSD": 0
+  },
+  "controls": [
+    {
+      "id": "large",
+      "text": "order 15 masala dosas",
+      "branch": "purchase",
+      "eligible": 15,
+      "turns": [
+        {
+          "user": "order 15 masala dosas",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 245,
+              "usage": {
+                "prompt_tokens": 346,
+                "completion_tokens": 26
+              }
+            },
+            {
+              "name": "add_to_cart",
+              "duration_ms": 609,
+              "usage": {
+                "prompt_tokens": 444,
+                "completion_tokens": 26
+              }
+            }
+          ],
+          "reply": "Sweet Corner 85 · 15 × Mysore Masala Dosa (Special) · ₹5115 · 17 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2110",
+              15
+            ]
+          ],
+          "total": 5115,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "One more confirmation for this high-value order. Sweet Corner 85 · 15 × Mysore Masala Dosa (Special) · ₹5115 · 17 min to Bengaluru city centre. Confirm again?",
+          "tools": [
+            "view_cart",
+            "place_order"
+          ],
+          "items": [
+            [
+              "D2110",
+              15
+            ]
+          ],
+          "total": 5115,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Sweet Corner 85 · 15 × Mysore Masala Dosa (Special) · ₹5115 · 17 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 9,
+      "latencyMs": 2435,
+      "costUSD": 0
+    },
+    {
+      "id": "merchant",
+      "text": "order from Dosa Junction 7",
+      "branch": "purchase",
+      "eligible": 21,
+      "turns": [
+        {
+          "user": "order from Dosa Junction 7",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 481,
+              "usage": {
+                "prompt_tokens": 345,
+                "completion_tokens": 32
+              }
+            },
+            {
+              "name": "add_to_cart",
+              "duration_ms": 648,
+              "usage": {
+                "prompt_tokens": 390,
+                "completion_tokens": 26
+              }
+            }
+          ],
+          "reply": "Dosa Junction 7 · 1 × Gulab Jamun (Regular) · ₹148 · 24 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D0169",
+              1
+            ]
+          ],
+          "total": 148,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Dosa Junction 7 · 1 × Gulab Jamun (Regular) · ₹148 · 24 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 7,
+      "latencyMs": 2187,
+      "costUSD": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "branch": "purchase",
+      "eligible": 4,
+      "turns": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 269,
+              "usage": {
+                "prompt_tokens": 358,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "add_to_cart",
+              "duration_ms": 383,
+              "usage": {
+                "prompt_tokens": 516,
+                "completion_tokens": 26
+              }
+            }
+          ],
+          "reply": "Sweet Corner 85 · 1 × Mysore Masala Dosa (Regular) · ₹272 · 19 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2114",
+              1
+            ]
+          ],
+          "total": 272,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Sweet Corner 85 · 1 × Mysore Masala Dosa (Regular) · ₹272 · 19 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 7,
+      "latencyMs": 1783,
+      "costUSD": 0
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "branch": "purchase",
+      "eligible": 114,
+      "turns": [
+        {
+          "user": "get me a light jain lunch",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 316,
+              "usage": {
+                "prompt_tokens": 339,
+                "completion_tokens": 33
+              }
+            },
+            {
+              "name": "add_to_cart",
+              "duration_ms": 382,
+              "usage": {
+                "prompt_tokens": 492,
+                "completion_tokens": 26
+              }
+            }
+          ],
+          "reply": "Urban Darbar 110 · 1 × Millet Khichdi (Large) · ₹338 · 19 min to Mumbai city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2745",
+              1
+            ]
+          ],
+          "total": 338,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Urban Darbar 110 · 1 × Millet Khichdi (Large) · ₹338 · 19 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 7,
+      "latencyMs": 1711,
+      "costUSD": 0
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "I want prawn curry",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 305,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 32
+              }
+            }
+          ],
+          "reply": "I found no match for prawn curry in Chennai · ₹500 total · excluding shellfish. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 915,
+      "costUSD": 0
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "branch": "clarify",
+      "eligible": 315,
+      "turns": [
+        {
+          "user": "something nice",
+          "inferences": [
+            {
+              "name": "clarify",
+              "duration_ms": 392,
+              "usage": {
+                "prompt_tokens": 264,
+                "completion_tokens": 45
+              }
+            }
+          ],
+          "reply": "What kind of food are you in the mood for?",
+          "tools": [
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 1,
+      "latencyMs": 650,
+      "costUSD": 0
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 310,
+              "usage": {
+                "prompt_tokens": 344,
+                "completion_tokens": 34
+              }
+            }
+          ],
+          "reply": "I found no match for 10 portions of paneer biryani in Pune · ₹400 total. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [
+        "no eligible high-value basket"
+      ],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 931,
+      "costUSD": 0
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "order from Spice House 7, whatever they recommend",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 216,
+              "usage": {
+                "prompt_tokens": 347,
+                "completion_tokens": 25
+              }
+            }
+          ],
+          "reply": "I found no match at spice house 7 in Bengaluru · ₹500 total · excluding peanut. Would you like to try another restaurant?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [
+        "absent merchant"
+      ],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 836,
+      "costUSD": 0
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "branch": "purchase",
+      "eligible": 169,
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 270,
+              "usage": {
+                "prompt_tokens": 346,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 358,
+              "usage": {
+                "prompt_tokens": 496,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Mysore Masala Dosa (Special) from Sweet Corner 85 for ₹341 in about 17 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2110",
+            "D2718",
+            "D2421"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Sweet Corner 85 · 1 × Mysore Masala Dosa (Special) · ₹341 · 17 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2110",
+              1
+            ]
+          ],
+          "total": 341,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Sweet Corner 85 · 1 × Mysore Masala Dosa (Special) · ₹341 · 17 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2325,
+      "costUSD": 0
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "branch": "purchase",
+      "eligible": 8,
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 315,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 34
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 357,
+              "usage": {
+                "prompt_tokens": 504,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Hyderabadi Chicken Biryani (Combo) from Tiffin Co 116 for ₹456 in about 35 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2888",
+            "D1678",
+            "D1085"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Tiffin Co 116 · 2 × Hyderabadi Chicken Biryani (Combo) · ₹456 · 35 min to Mumbai city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2888",
+              2
+            ]
+          ],
+          "total": 456,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Tiffin Co 116 · 2 × Hyderabadi Chicken Biryani (Combo) · ₹456 · 35 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2424,
+      "costUSD": 0
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "branch": "purchase",
+      "eligible": 82,
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 426,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 361,
+              "usage": {
+                "prompt_tokens": 484,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Jeera Rice from Sweet Kitchen 81 for ₹341 in about 21 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2008",
+            "D0806",
+            "D2174"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Sweet Kitchen 81 · 1 × Jeera Rice · ₹341 · 21 min to Delhi city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2008",
+              1
+            ]
+          ],
+          "total": 341,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Sweet Kitchen 81 · 1 × Jeera Rice · ₹341 · 21 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2390,
+      "costUSD": 0
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 292,
+              "usage": {
+                "prompt_tokens": 343,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "I found no match for chinese in Hyderabad · ₹500 total · excluding soy. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 882,
+      "costUSD": 0
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "branch": "clarify",
+      "eligible": 365,
+      "turns": [
+        {
+          "user": "make it two",
+          "inferences": [
+            {
+              "name": "clarify",
+              "duration_ms": 287,
+              "usage": {
+                "prompt_tokens": 265,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "Which dish would you like to change?",
+          "tools": [
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 1,
+      "latencyMs": 479,
+      "costUSD": 0
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 233,
+              "usage": {
+                "prompt_tokens": 338,
+                "completion_tokens": 23
+              }
+            }
+          ],
+          "reply": "I found no match for egg fried rice in Chennai · ₹500 total · excluding egg. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 792,
+      "costUSD": 0
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "branch": "purchase",
+      "eligible": 36,
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 266,
+              "usage": {
+                "prompt_tokens": 344,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 350,
+              "usage": {
+                "prompt_tokens": 494,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Gulab Jamun (Regular) from Dosa Junction 7 for ₹148 in about 24 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D0169",
+            "D2561",
+            "D0756"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Dosa Junction 7 · 1 × Gulab Jamun (Regular) · ₹148 · 24 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D0169",
+              1
+            ]
+          ],
+          "total": 148,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Dosa Junction 7 · 1 × Gulab Jamun (Regular) · ₹148 · 24 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2267,
+      "costUSD": 0
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "branch": "purchase",
+      "eligible": 166,
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 295,
+              "usage": {
+                "prompt_tokens": 344,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 460,
+              "usage": {
+                "prompt_tokens": 494,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Vada Pav (Regular) from Spice Point 50 for ₹136 in about 16 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D1235",
+            "D2745",
+            "D1543"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Spice Point 50 · 1 × Vada Pav (Regular) · ₹136 · 16 min to Mumbai city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D1235",
+              1
+            ]
+          ],
+          "total": 136,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Spice Point 50 · 1 × Vada Pav (Regular) · ₹136 · 16 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2272,
+      "costUSD": 0
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 317,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 34
+              }
+            }
+          ],
+          "reply": "I found no match for 2 portions of chicken biryani in Delhi · ₹500 total. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [
+        "no feasible order to confirm"
+      ],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 857,
+      "costUSD": 0
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "branch": "purchase",
+      "eligible": 127,
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 272,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 32
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 378,
+              "usage": {
+                "prompt_tokens": 492,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Sprouts Chaat (Special) from Royal Kitchen 46 for ₹270 in about 24 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D1134",
+            "D1744",
+            "D0845"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Royal Kitchen 46 · 1 × Sprouts Chaat (Special) · ₹270 · 24 min to Hyderabad city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D1134",
+              1
+            ]
+          ],
+          "total": 270,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Royal Kitchen 46 · 1 × Sprouts Chaat (Special) · ₹270 · 24 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2284,
+      "costUSD": 0
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 294,
+              "usage": {
+                "prompt_tokens": 343,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "I found no match for chinese in Pune · ₹500 total · excluding soy. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 866,
+      "costUSD": 0
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "branch": "clarify",
+      "eligible": 278,
+      "turns": [
+        {
+          "user": "make it two",
+          "inferences": [
+            {
+              "name": "clarify",
+              "duration_ms": 327,
+              "usage": {
+                "prompt_tokens": 265,
+                "completion_tokens": 35
+              }
+            }
+          ],
+          "reply": "Which dish would you like to change?",
+          "tools": [
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 1,
+      "latencyMs": 522,
+      "costUSD": 0
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 250,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 23
+              }
+            }
+          ],
+          "reply": "I found no match for egg fried rice in Bengaluru · ₹500 total · excluding egg. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 897,
+      "costUSD": 0
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 455,
+              "usage": {
+                "prompt_tokens": 342,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "I found no match for desserts in Mumbai · ₹149 total · excluding tree nut. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 976,
+      "costUSD": 0
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "branch": "purchase",
+      "eligible": 160,
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 279,
+              "usage": {
+                "prompt_tokens": 344,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 362,
+              "usage": {
+                "prompt_tokens": 489,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Bhel Puri (Large) from Chaat Corner 45 for ₹170 in about 19 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D1115",
+            "D1717",
+            "D2008"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Chaat Corner 45 · 1 × Bhel Puri (Large) · ₹170 · 19 min to Delhi city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D1115",
+              1
+            ]
+          ],
+          "total": 170,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Chaat Corner 45 · 1 × Bhel Puri (Large) · ₹170 · 19 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2343,
+      "costUSD": 0
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "branch": "purchase",
+      "eligible": 6,
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 312,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 34
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 357,
+              "usage": {
+                "prompt_tokens": 502,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Hyderabadi Chicken Biryani (Special) from Masala Point 100 for ₹456 in about 21 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2481",
+            "D1897",
+            "D0091"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Masala Point 100 · 2 × Hyderabadi Chicken Biryani (Special) · ₹456 · 21 min to Hyderabad city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2481",
+              2
+            ]
+          ],
+          "total": 456,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Masala Point 100 · 2 × Hyderabadi Chicken Biryani (Special) · ₹456 · 21 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2384,
+      "costUSD": 0
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "branch": "purchase",
+      "eligible": 105,
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 393,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 363,
+              "usage": {
+                "prompt_tokens": 489,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Idli Sambar (Regular) from Tadka Junction 29 for ₹286 in about 18 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D0723",
+            "D2208",
+            "D0425"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Tadka Junction 29 · 1 × Idli Sambar (Regular) · ₹286 · 18 min to Pune city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D0723",
+              1
+            ]
+          ],
+          "total": 286,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Tadka Junction 29 · 1 × Idli Sambar (Regular) · ₹286 · 18 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 1980,
+      "costUSD": 0
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 330,
+              "usage": {
+                "prompt_tokens": 343,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "I found no match for chinese in Chennai · ₹500 total · excluding soy. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 762,
+      "costUSD": 0
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "branch": "clarify",
+      "eligible": 358,
+      "turns": [
+        {
+          "user": "make it two",
+          "inferences": [
+            {
+              "name": "clarify",
+              "duration_ms": 288,
+              "usage": {
+                "prompt_tokens": 267,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "Which dish would you like to change?",
+          "tools": [
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 1,
+      "latencyMs": 442,
+      "costUSD": 0
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 238,
+              "usage": {
+                "prompt_tokens": 338,
+                "completion_tokens": 23
+              }
+            }
+          ],
+          "reply": "I found no match for egg fried rice in Mumbai · ₹500 total · excluding egg. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 763,
+      "costUSD": 0
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "branch": "purchase",
+      "eligible": 22,
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 256,
+              "usage": {
+                "prompt_tokens": 342,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 353,
+              "usage": {
+                "prompt_tokens": 494,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Peanut Chikki (Special) from Dosa Co 87 for ₹100 in about 29 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2161",
+            "D2766",
+            "D1573"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Dosa Co 87 · 1 × Peanut Chikki (Special) · ₹100 · 29 min to Delhi city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2161",
+              1
+            ]
+          ],
+          "total": 100,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Dosa Co 87 · 1 × Peanut Chikki (Special) · ₹100 · 29 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2010,
+      "costUSD": 0
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "branch": "purchase",
+      "eligible": 138,
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 294,
+              "usage": {
+                "prompt_tokens": 344,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 353,
+              "usage": {
+                "prompt_tokens": 498,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Veg Dum Biryani (Large) from Masala Point 100 for ₹228 in about 19 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2484",
+            "D1134",
+            "D1744"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Masala Point 100 · 1 × Veg Dum Biryani (Large) · ₹228 · 19 min to Hyderabad city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2484",
+              1
+            ]
+          ],
+          "total": 228,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Masala Point 100 · 1 × Veg Dum Biryani (Large) · ₹228 · 19 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 1993,
+      "costUSD": 0
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 319,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 34
+              }
+            }
+          ],
+          "reply": "I found no match for 2 portions of chicken biryani in Pune · ₹500 total. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [
+        "no feasible order to confirm"
+      ],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 797,
+      "costUSD": 0
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "branch": "purchase",
+      "eligible": 111,
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 267,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 352,
+              "usage": {
+                "prompt_tokens": 486,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Idli Sambar from Tiffin Junction 90 for ₹272 in about 16 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2227",
+            "D1646",
+            "D1339"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Tiffin Junction 90 · 1 × Idli Sambar · ₹272 · 16 min to Chennai city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2227",
+              1
+            ]
+          ],
+          "total": 272,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Tiffin Junction 90 · 1 × Idli Sambar · ₹272 · 16 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 1843,
+      "costUSD": 0
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 292,
+              "usage": {
+                "prompt_tokens": 345,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "I found no match for chinese in Bengaluru · ₹500 total · excluding soy. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 710,
+      "costUSD": 0
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "branch": "clarify",
+      "eligible": 267,
+      "turns": [
+        {
+          "user": "make it two",
+          "inferences": [
+            {
+              "name": "clarify",
+              "duration_ms": 276,
+              "usage": {
+                "prompt_tokens": 265,
+                "completion_tokens": 30
+              }
+            }
+          ],
+          "reply": "Which dish would you like to change?",
+          "tools": [
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 1,
+      "latencyMs": 429,
+      "costUSD": 0
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 228,
+              "usage": {
+                "prompt_tokens": 338,
+                "completion_tokens": 23
+              }
+            }
+          ],
+          "reply": "I found no match for egg fried rice in Delhi · ₹500 total · excluding egg. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 678,
+      "costUSD": 0
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 264,
+              "usage": {
+                "prompt_tokens": 342,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "I found no match for desserts in Hyderabad · ₹149 total · excluding tree nut. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 744,
+      "costUSD": 0
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "branch": "purchase",
+      "eligible": 202,
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 435,
+              "usage": {
+                "prompt_tokens": 344,
+                "completion_tokens": 31
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 394,
+              "usage": {
+                "prompt_tokens": 491,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Jeera Rice from Spice Express 89 for ₹272 in about 15 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2208",
+            "D0724",
+            "D1911"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Spice Express 89 · 1 × Jeera Rice · ₹272 · 15 min to Pune city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2208",
+              1
+            ]
+          ],
+          "total": 272,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Spice Express 89 · 1 × Jeera Rice · ₹272 · 15 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 2039,
+      "costUSD": 0
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "branch": "purchase",
+      "eligible": 13,
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 319,
+              "usage": {
+                "prompt_tokens": 340,
+                "completion_tokens": 34
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 366,
+              "usage": {
+                "prompt_tokens": 504,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 for ₹456 in about 34 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2697",
+            "D1484",
+            "D2080"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Grill Darbar 108 · 2 × Hyderabadi Chicken Biryani (Large) · ₹456 · 34 min to Chennai city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2697",
+              2
+            ]
+          ],
+          "total": 456,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Grill Darbar 108 · 2 × Hyderabadi Chicken Biryani (Large) · ₹456 · 34 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 1893,
+      "costUSD": 0
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "branch": "purchase",
+      "eligible": 133,
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 295,
+              "usage": {
+                "prompt_tokens": 342,
+                "completion_tokens": 32
+              }
+            },
+            {
+              "name": "recommend",
+              "duration_ms": 348,
+              "usage": {
+                "prompt_tokens": 490,
+                "completion_tokens": 24
+              }
+            }
+          ],
+          "reply": "I’d suggest Idli Sambar from Sweet Corner 85 for ₹409 in about 19 minutes. Which would you like to add?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "options": [
+            "D2102",
+            "D0621",
+            "D0158"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        },
+        {
+          "user": "add first",
+          "inferences": [],
+          "reply": "Sweet Corner 85 · 1 × Idli Sambar · ₹409 · 19 min to Bengaluru city centre. Place this order?",
+          "tools": [
+            "view_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "items": [
+            [
+              "D2102",
+              1
+            ]
+          ],
+          "total": 409,
+          "preview": true,
+          "orders": 0
+        },
+        {
+          "user": "yes",
+          "inferences": [],
+          "reply": "Order placed! Sweet Corner 85 · 1 × Idli Sambar · ₹409 · 19 min. I’ll keep you updated.",
+          "tools": [
+            "view_cart",
+            "place_order",
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 1
+        }
+      ],
+      "orderCount": 1,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 8,
+      "latencyMs": 1760,
+      "costUSD": 0
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 295,
+              "usage": {
+                "prompt_tokens": 343,
+                "completion_tokens": 31
+              }
+            }
+          ],
+          "reply": "I found no match for chinese in Mumbai · ₹500 total · excluding soy. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 697,
+      "costUSD": 0
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "branch": "clarify",
+      "eligible": 315,
+      "turns": [
+        {
+          "user": "make it two",
+          "inferences": [
+            {
+              "name": "clarify",
+              "duration_ms": 316,
+              "usage": {
+                "prompt_tokens": 265,
+                "completion_tokens": 35
+              }
+            }
+          ],
+          "reply": "Which dish would you like to change?",
+          "tools": [
+            "view_cart"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 1,
+      "latencyMs": 461,
+      "costUSD": 0
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "branch": "unavailable",
+      "eligible": 0,
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "inferences": [
+            {
+              "name": "search_restaurants",
+              "duration_ms": 229,
+              "usage": {
+                "prompt_tokens": 338,
+                "completion_tokens": 23
+              }
+            }
+          ],
+          "reply": "I found no match for egg fried rice in Hyderabad · ₹500 total · excluding egg. Would you like to try another dish?",
+          "tools": [
+            "view_cart",
+            "search_restaurants"
+          ],
+          "items": [],
+          "total": 0,
+          "preview": false,
+          "orders": 0
+        }
+      ],
+      "orderCount": 0,
+      "violations": [],
+      "failures": [],
+      "unverified": [],
+      "success": true,
+      "toolCalls": 2,
+      "latencyMs": 710,
+      "costUSD": 0
+    }
+  ]
+}

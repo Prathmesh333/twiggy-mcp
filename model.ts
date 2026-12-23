@@ -1,3 +1,4 @@
+import { normalizeMenuText } from "./intent.js";
 import { z } from "zod";
 import { inputs, outputs, Problem, type Limits } from "./contracts.js";
 import type { Profile } from "./db.js";
@@ -200,7 +201,7 @@ export class Planner {
       !/[0-9₹]/.test(inferred) &&
       !known.name &&
       !known.cuisine
-        ? inferred
+        ? normalizeMenuText(inferred)
         : undefined;
     const dish = known.dish
       ? specific?.includes(known.dish)
