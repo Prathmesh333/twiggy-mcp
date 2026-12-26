@@ -1,6 +1,10 @@
 # Twiggy MCP · Genie
 
-**Genie is available locally.** The React web app uses the same authenticated Streamable HTTP MCP endpoint as external assistants. See [evaluation results](#evaluation-results) for all 40 sample intents. Public hosting remains pending. Design documents also describe future behavior.
+**[Connect an assistant](https://twiggy-genie-mcp.shortlistd.workers.dev/) · [ChatGPT, Claude, demo passwords and verification](docs/CONNECT.md)**
+
+Public Streamable HTTP endpoint `https://twiggy-genie-mcp.shortlistd.workers.dev/mcp`. Choose OAuth and try **asha / veg123**. No local AI server is required. Cloudflare runs the simulated commerce tools. Each login starts a fresh 24-hour session. The optional standalone Genie app runs locally.
+
+The public MCP Inspector suite passed all eight tools. Chrome passed OAuth consent and denial, and all six public demo profiles passed city checks. The 40-intent results below apply to local Genie.
 
 ## Try Genie with local Qwen
 
@@ -63,7 +67,7 @@ GET or PATCH /api/profile reads or updates the current profile. POST /api/tokens
 
 ### Implementation boundaries
 
-[contracts.ts](contracts.ts) defines actual request and response shapes. [commerce.ts](commerce.ts) contains shared policy and transactional checkout. The database locks one user row containing the profile, basket and pending quote. PostgreSQL JSONB stores line snapshots and operation receipts. A consumed confirmation is rejected on replay. Automatic receipt recovery after losing a final response remains pending. Search reads the city's small catalogue in one transaction without pagination. Merchant descriptions are stripped at ingestion. The order simulator runs once per second in the server process.
+[contracts.ts](contracts.ts) defines actual request and response shapes. [engine.ts](engine.ts) shares checkout rules between Cloudflare and the local PostgreSQL adapter in [commerce.ts](commerce.ts). The database locks one user row containing the profile, basket and pending quote. PostgreSQL JSONB stores line snapshots and operation receipts. A consumed confirmation is rejected on replay. Automatic receipt recovery after losing a final response remains pending. Search reads the city's small catalogue in one transaction without pagination. Merchant descriptions are stripped at ingestion. The order simulator runs once per second in the server process.
 
 The [test suite](backend.test.ts) covers registration, isolation, dietary restrictions, billing limits, retries, stale and expired quotes, duplicate submission, high-value confirmation, cancellation, simulated delivery and SDK calls. These are backend checks, separate from the 40-intent agent benchmark.
 
@@ -89,6 +93,7 @@ Start with a Bengaluru vegetarian profile avoiding peanuts. Ask for spicy food u
 Set BASE_URL to the deployed HTTPS origin. Run in a POSIX shell with curl and jq.
 
 ```sh
+BASE_URL=https://twiggy-genie-mcp.shortlistd.workers.dev
 TOKEN=$(curl -fsS "$BASE_URL/api/eval/token" -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}' | jq -er .token)
 ```
