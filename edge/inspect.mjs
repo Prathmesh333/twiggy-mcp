@@ -42,6 +42,17 @@ function inspector(token) {
     const r = JSON.parse(result.stdout);
     if (!name) {
       assert.equal(r.tools.length, 8);
+      for (const { name, annotations } of r.tools) {
+        const read = [
+          "search_restaurants",
+          "get_menu",
+          "view_cart",
+          "track_order",
+        ].includes(name);
+        assert.equal(annotations.readOnlyHint, read, name);
+        assert.equal(annotations.destructiveHint, !read, name);
+        assert.equal(annotations.openWorldHint, false, name);
+      }
       assert.ok(r.tools.every((t) => t.inputSchema && t.outputSchema));
       return;
     }

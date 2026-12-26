@@ -17,7 +17,8 @@
     "edge:build": "tsx edge/seed.ts && tsc -p edge",
     "edge:deploy": "npm run edge:build && wrangler deploy",
     "edge:test": "node edge/inspect.mjs",
-    "edge:auth": "node edge/oauth.mjs && node edge/accounts.mjs"
+    "edge:auth": "node edge/oauth.mjs && node edge/accounts.mjs",
+    "edge:race": "node edge/race.mjs"
   },
   "repository": {
     "type": "git",

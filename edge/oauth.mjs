@@ -77,7 +77,21 @@ try {
       }),
     });
     assert.equal(token.status, 200, "token");
-    const { access_token } = await token.json();
+    const grant = await token.json();
+    assert.ok(grant.refresh_token);
+    const refreshed = await fetch(metadata.token_endpoint, {
+      method: "POST",
+      body: new URLSearchParams({
+        client_id,
+        resource,
+        grant_type: "refresh_token",
+        refresh_token: grant.refresh_token,
+      }),
+    });
+    assert.equal(refreshed.status, 200, "refresh");
+    const { access_token } = await refreshed.json();
+    assert.ok(access_token);
+    console.log("Refresh grant passed");
     const tool = await fetch(resource, {
       method: "POST",
       headers: {

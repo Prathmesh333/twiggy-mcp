@@ -8,7 +8,7 @@ import { inputs, outputs, type Tool, Problem } from "./contracts.js";
 
 const descriptions: Record<Tool, string> = {
   search_restaurants:
-    "Find open kitchens in your city. Filters apply to one dish. Prices in INR, ETA in minutes, spice 0–5.",
+    "Find open kitchens in your city. Filters apply to one dish. Use max_total for the whole cart, max_price per unit and max_eta in minutes. Under ₹300 means max_total 299. Pass limits again on cart edits. Prices in INR, ETA in minutes, spice 0–5.",
   get_menu:
     "List eligible dishes at a restaurant. Check is_open before adding.",
   add_to_cart:
@@ -16,7 +16,7 @@ const descriptions: Record<Tool, string> = {
   view_cart:
     "Read basket, revision, total and blockers. Optionally request the last delivered basket.",
   preview_order:
-    "Quote current cart for five minutes. Show user all lines, total and ETA. Wait for explicit approval.",
+    "Quote current cart for five minutes, replacing any prior confirmation. Show user all lines, total and ETA. Wait for explicit approval.",
   place_order:
     "Use only after user approval of this exact preview. For SECOND_CONFIRMATION_REQUIRED show total again and wait for a distinct yes before using the new handle.",
   track_order: "Read current status and receipt of your order.",
@@ -30,6 +30,24 @@ const schema = (s: z.ZodType) => ({
 const tools = names.map((name) => ({
   name,
   description: descriptions[name],
+  annotations: {
+    readOnlyHint: [
+      "search_restaurants",
+      "get_menu",
+      "view_cart",
+      "track_order",
+    ].includes(name),
+    destructiveHint: [
+      "add_to_cart",
+      "preview_order",
+      "place_order",
+      "cancel_order",
+    ].includes(name),
+    idempotentHint: !["add_to_cart", "preview_order", "place_order"].includes(
+      name,
+    ),
+    openWorldHint: false,
+  },
   inputSchema: schema(inputs[name]),
   outputSchema: {
     ...schema(
