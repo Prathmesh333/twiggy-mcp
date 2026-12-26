@@ -2,6 +2,7 @@ import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const origin =
   process.argv[2] || "https://twiggy-genie-mcp.shortlistd.workers.dev";
+import { register } from "./test-account.mjs";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const width of [1360, 390]) {
@@ -12,7 +13,7 @@ try {
     });
     page.setDefaultTimeout(13000);
     const btn = (name) => page.getByRole("button", { name, exact: true });
-    await page.goto(origin);
+    await register(page, origin);
     await page.locator("article").first().waitFor();
     await page.waitForFunction(() =>
       Array.from(document.images).every(
@@ -36,7 +37,7 @@ try {
       .click();
     await page.getByText(/View cart/).click();
     await page.getByText(/Review order/).click();
-    await page.getByText(/Place demo order/).click();
+    await page.getByText(/Place order/).click();
     await page.locator(".receipt").filter({ hasText: "Twiggy web" }).waitFor();
     assert.match(await page.locator(".receipt").innerText(), /272/);
     page.on("dialog", (d) => d.accept());

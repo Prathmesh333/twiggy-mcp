@@ -1,4 +1,22 @@
-# Architecture decision record · proposed
+# Twiggy architecture
+
+## Public Cloudflare deployment
+
+```text
+React storefront → HttpOnly session → /shop/* ─┐
+ChatGPT or Claude → OAuth → /mcp ──────────────┼→ Diner → executeTool → account storage
+Direct client → personal bearer token → /mcp ──┘
+```
+
+The Worker serves the storefront assets and OAuth pages. Each normalized username routes to one SQLite-backed Durable Object. The routing key does not confer access. The website checks a separate session secret against its hash. OAuth tokens carry account context and a grant version. Revoke all increments the version and removes the personal token. The evaluator uses an isolated random identity with a deletion alarm. Guests can read the catalogue but cannot order.
+
+The shared [commerce engine](engine.ts) checks the current basket, profile and confirmation on every placement in a storage transaction. A site edit invalidates the assistant’s quote and vice versa. Changing delivery preferences clears the basket and its quote. Website polling reads receipts directly from the same account and computes the simulated stage from elapsed time. The browser never needs to receive an assistant’s OAuth token. Client tool prompts, OAuth consent and checkout confirmation are three separate decisions.
+
+See [connection instructions and public tests](docs/CONNECT.md). Remaining limitations include city-centre travel estimates, no password recovery and simulated fulfilment.
+
+## Original design and local Genie implementation
+
+The sections below describe the Node/PostgreSQL design. The public Worker uses the account and storage model above.
 
 ## One checkout authority
 

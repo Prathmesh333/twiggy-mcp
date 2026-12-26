@@ -1,14 +1,16 @@
 # Twiggy MCP · Genie
 
-**[Connect an assistant](https://twiggy-genie-mcp.shortlistd.workers.dev/) · [ChatGPT, Claude, demo passwords and verification](docs/CONNECT.md)**
+**[Open the storefront](https://twiggy-genie-mcp.shortlistd.workers.dev/) · [Create an account](https://twiggy-genie-mcp.shortlistd.workers.dev/signup) · [Connect ChatGPT or Claude](docs/CONNECT.md)**
 
-Public Streamable HTTP endpoint `https://twiggy-genie-mcp.shortlistd.workers.dev/mcp`. Choose OAuth and try **asha / veg123**. No local AI server is required. Cloudflare runs the simulated commerce tools. Each login starts a fresh 24-hour session. The optional standalone Genie app runs locally.
+Browse restaurants, search dishes, filter by ETA, edit a cart and track orders on mobile or desktop. Sign in with the same Twiggy username during assistant authorization. The website and assistant use one persistent account on Cloudflare. Connections from the old shared-password prototype must reconnect. Previous anonymous receipts stay separate.
 
-[ChatGPT and Claude web verified](docs/CONNECT.md#live-client-checks) with a live OAuth connection, basket preview, explicit approval and tracked simulated receipt.
+The public Streamable HTTP endpoint is `https://twiggy-genie-mcp.shortlistd.workers.dev/mcp`. Choose OAuth. See [account setup and verification](docs/CONNECT.md) for direct token access and testing. No local server is required. Orders are simulated. The separate Genie chat below still runs locally.
 
-The public MCP Inspector suite passed all eight tools. Chrome passed OAuth consent and denial. The test client refreshed its token and read the cart. All six demo profiles passed city checks. Four simultaneous placements with one confirmation created exactly one simulated order. The 40-intent results below apply to local Genie.
+[ChatGPT and Claude web](docs/CONNECT.md#live-client-checks) each completed an approved order through delivery on the earlier session model. On the registered-account build, Chrome and an OAuth test client in separate browser contexts verified two-way cart updates, an identical receipt through delivery, isolation from another user and revocation. Both 390px and 1360px storefront tests passed checkout, cancellation and reload.
 
-## Try Genie with local Qwen
+The public MCP Inspector suite passed all eight tools. Chrome passed OAuth consent and denial. The test client refreshed its token and read the cart. Four simultaneous placements with one confirmation created exactly one simulated order. The 40-intent results below apply to local Genie.
+
+## Optional local Genie chat with Qwen
 
 [Local setup and architecture](docs/LOCAL-QWEN.md) · [Final model report](reports/qwen.json) · [Ten additional requests](unseen.json)
 

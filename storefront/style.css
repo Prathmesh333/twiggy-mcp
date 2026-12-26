@@ -740,3 +740,40 @@ code {
   box-shadow: inset 3px 0 #ffe9d7;
   background-repeat: no-repeat;
 }
+
+a.sign {
+  white-space: nowrap;
+  font-weight: 700;
+  text-decoration: none;
+}
+a.primary {
+  display: flex;
+  text-decoration: none;
+}
+.line a.add {
+  text-decoration: none;
+}
+@media (max-width: 580px) {
+  a.sign {
+    font-size: 12px;
+  }
+  .navlink svg,
+  .city svg {
+    display: none;
+  }
+  nav {
+    gap: 7px;
+  }
+  .brand span {
+    width: 25px;
+  }
+  .bag {
+    font-size: 0;
+    gap: 2px;
+  }
+}
+@media (max-width: 370px) {
+  .brand span {
+    display: none;
+  }
+}

@@ -13,7 +13,8 @@ import {
 import { inputs, type Tool, Problem } from "../contracts.js";
 import catalogue from "./catalogue.json";
 
-import { provider, demos, sessionCookie, browserToken } from "./connect.js";
+import bcrypt from "bcryptjs";
+import { provider, sessionCookie, browserToken } from "./connect.js";
 export interface Env {
   OAUTH_KV: KVNamespace;
   USERS: DurableObjectNamespace<Diner>;
@@ -65,26 +66,33 @@ export default {
           ).success
         )
           return json({ error: "Try again in a minute" }, 429);
-        const demo = demos.find((d) => d.id === body.id);
-        if (!demo) return json({ error: "Unknown demo" }, 400);
-        const { city, diet, allergens, budget } = demo;
-        const token = secret();
-        await env.USERS.get(env.USERS.idFromName(digest(token))).init({
-          ...base.parse({ city, diet, allergens, budget }),
+        const token = secret(),
+          key = digest(token);
+        const stub = env.USERS.get(env.USERS.idFromName(key));
+        await stub.init({
+          city: "Bengaluru",
           address: "City centre",
-        } as Profile);
-        return json({ ok: true }, 200, sessionCookie(token));
+          allergens: [],
+          diet: "nonveg",
+          budget: 100000,
+        } as unknown as Profile);
+        await stub.startSession(token);
+        return json({ ok: true }, 200, sessionCookie(key + "." + token));
       }
-      const token = browserToken(req);
-      if (!token) return json({ error: "Sign in" }, 401);
-      const key = digest(token);
+      const auth = browserToken(req);
+      if (!auth) return json({ error: "Sign in" }, 401);
+      const [key, token] = auth;
       if (body.session && body.session !== key.slice(0, 16))
         return json({ error: "Session changed. Refresh this page." }, 409);
       if (pathname !== "/shop/state" && !body.session)
         return json({ error: "Missing session" }, 400);
       const stub = env.USERS.get(env.USERS.idFromName(key));
       const result = JSON.parse(
-        await stub.shop(pathname.slice(6), JSON.stringify(body.args ?? {})),
+        await stub.shop(
+          pathname.slice(6),
+          JSON.stringify(body.args ?? {}),
+          token,
+        ),
       );
       return json(
         { ...result, session: key.slice(0, 16) },
@@ -103,6 +111,19 @@ export default {
       )
         return new Response(null, { status: 429 });
       return provider.fetch(req, env, ctx);
+    }
+    const direct = req.headers
+      .get("Authorization")
+      ?.match(/^Bearer tw_([a-f0-9]{64})\.([\w-]{43})$/i);
+    if (pathname === "/mcp" && direct) {
+      if (req.headers.has("Origin") && req.headers.get("Origin") !== origin)
+        return new Response(null, { status: 403 });
+      const stub = env.USERS.get(env.USERS.idFromName(direct[1]));
+      const version = await stub.checkPersonalToken(direct[2]);
+      if (version === null) return unauthorized();
+      const forwarded = new Request(req);
+      forwarded.headers.set("X-Twiggy-Version", String(version));
+      return stub.fetch(forwarded);
     }
     if (
       pathname === "/mcp" &&
@@ -152,16 +173,109 @@ export default {
   },
 };
 export class Diner extends DurableObject<Env> {
-  async login(id: string, password: string) {
-    const saved = await this.ctx.storage.get<typeof demos>("demos-v1");
-    if (!saved) await this.ctx.storage.put("demos-v1", demos);
-    const row = (saved ?? demos).find(
-      (d) => d.id === id && d.password === password,
-    );
-    if (row) {
-      const { city, diet, budget, allergens } = row;
-      return { city, diet, budget, allergens };
-    }
+  async authenticate(username: string, password: string, profile?: Profile) {
+    const credentials = await this.ctx.storage.get<string>("password");
+    if (profile) {
+      if (credentials) return null;
+      const hash = await bcrypt.hash(password, 10);
+      const created = await this.ctx.storage.transaction(async (t) => {
+        if (await t.get("account")) return false;
+        await t.put({
+          username,
+          password: hash,
+          account: {
+            profile,
+            basket: { items: {}, constraints: {} },
+            revision: 0,
+          },
+          expires: Number.MAX_SAFE_INTEGER,
+        });
+        return true;
+      });
+      if (!created) return null;
+    } else if (!credentials || !(await bcrypt.compare(password, credentials)))
+      return null;
+    const token = secret();
+    await this.startSession(token);
+    return token;
+  }
+  async startSession(token: string) {
+    await this.ctx.storage.transaction(async (t) => {
+      const sessions = (await t.get<Record<string, number>>("sessions")) ?? {};
+      const active = Object.entries(sessions)
+        .filter(([, expires]) => expires > Date.now())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 9);
+      await t.put("sessions", {
+        ...Object.fromEntries(active),
+        [digest(token)]: Date.now() + ttl * 14,
+      });
+    });
+  }
+  async identity(token: string) {
+    const sessions =
+      await this.ctx.storage.get<Record<string, number>>("sessions");
+    if ((sessions?.[digest(token)] ?? 0) <= Date.now()) return null;
+    const username = await this.ctx.storage.get<string>("username");
+    if (!username) return null;
+    return {
+      username,
+      profile: (await this.ctx.storage.get<Account>("account"))!.profile,
+      version: (await this.ctx.storage.get<number>("version")) ?? 0,
+    };
+  }
+  async issuePersonalToken(session: string) {
+    const token = secret();
+    return this.ctx.storage.transaction(async (t) => {
+      const sessions = await t.get<Record<string, number>>("sessions");
+      if (
+        !sessions ||
+        !(sessions[digest(session)] > Date.now()) ||
+        !(await t.get("username"))
+      )
+        return null;
+      const links = (await t.get<string[]>("links")) ?? [];
+      await t.put({
+        personal: { hash: digest(token), expires: Date.now() + ttl * 30 },
+        links: [...new Set([...links, "Personal token"])],
+      });
+      return token;
+    });
+  }
+  async checkPersonalToken(token: string) {
+    return this.ctx.storage.transaction(async (t) => {
+      const entry = await t.get<{ hash: string; expires: number }>("personal");
+      if (!entry || entry.expires <= Date.now() || entry.hash !== digest(token))
+        return null;
+      return (await t.get<number>("version")) ?? 0;
+    });
+  }
+  async settings(token: string, action: string, profile?: Profile) {
+    return this.ctx.storage.transaction(async (t) => {
+      const sessions = await t.get<Record<string, number>>("sessions");
+      if (!sessions || !(sessions[digest(token)] > Date.now())) return false;
+      if (action === "logout") {
+        delete sessions[digest(token)];
+        await t.put("sessions", sessions);
+        return true;
+      }
+      if (!(await t.get("username"))) return false;
+      const account = (await t.get<Account>("account"))!;
+      if (action === "revoke") {
+        await t.delete("personal");
+        await t.put({
+          links: [],
+          version: ((await t.get<number>("version")) ?? 0) + 1,
+        });
+      } else if (profile) {
+        account.profile = profile;
+        account.basket = { items: {}, constraints: {} };
+      } else return false;
+      account.pending = undefined;
+      account.revision++;
+      await t.put("account", account);
+      return true;
+    });
   }
   async init(profile: Profile) {
     const expires = Date.now() + ttl;
@@ -183,18 +297,30 @@ export class Diner extends DurableObject<Env> {
       [...new Set([...links, host])].slice(-6),
     );
   }
-  async shop(action: string, payload: string) {
-    return JSON.stringify(await this.shopData(action, JSON.parse(payload)));
+  async shop(action: string, payload: string, token: string) {
+    return JSON.stringify(
+      await this.shopData(action, JSON.parse(payload), token),
+    );
   }
   private async shopData(
     action: string,
     args: unknown,
+    token: string,
   ): Promise<{ data?: unknown; error?: string }> {
     try {
       return await this.ctx.storage.transaction(async (t) => {
         const account = await t.get<Account>("account");
         if (!account || ((await t.get<number>("expires")) ?? 0) <= Date.now())
           return { error: "EXPIRED" };
+        const sessions = await t.get<Record<string, number>>("sessions");
+        if ((sessions?.[digest(token)] ?? 0) <= Date.now())
+          return { error: "EXPIRED" };
+        const username = await t.get<string>("username");
+        if (
+          !username &&
+          !["state", "get_menu", "search_restaurants"].includes(action)
+        )
+          return { error: "Please sign in to order" };
         const store = makeStore(t, account, "Website");
         if (action === "state") {
           const cart = await executeTool(store, "view_cart", {});
@@ -214,6 +340,7 @@ export class Diner extends DurableObject<Env> {
               cart,
               orders,
               profile: account.profile,
+              username,
               links: (await t.get<string[]>("links")) ?? [],
             },
           };
@@ -234,10 +361,21 @@ export class Diner extends DurableObject<Env> {
   async fetch(req: Request) {
     if (((await this.ctx.storage.get<number>("expires")) ?? 0) <= Date.now())
       return unauthorized();
+    const currentVersion = (await this.ctx.storage.get<number>("version")) ?? 0;
+    const authVersion = req.headers.get("X-Twiggy-Version");
+    if (
+      (await this.ctx.storage.get("username")) &&
+      authVersion !== String(currentVersion)
+    )
+      return unauthorized();
     const server = createMcp((name, args) =>
       this.ctx.storage.transaction(async (t) => {
         const account = await t.get<Account>("account");
-        if (!account) throw new Problem("EXPIRED");
+        if (
+          !account ||
+          ((await t.get<number>("version")) ?? 0) !== currentVersion
+        )
+          throw new Problem("EXPIRED");
         return executeTool(makeStore(t, account), name, args);
       }),
     );

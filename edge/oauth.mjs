@@ -39,16 +39,18 @@ const url =
     scope: "mcp offline_access",
   });
 const shared = process.argv.includes("--share");
+import { register } from "./test-account.mjs";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const context = await browser.newContext();
   const storefront = await context.newPage();
+  const account = await register(storefront, origin);
+  const assistant = await browser.newContext();
   if (shared) {
-    await storefront.goto(origin);
     await storefront.locator(".card").first().waitFor();
   }
   for (const allow of [false, true]) {
-    const page = await context.newPage();
+    const page = await assistant.newPage();
     page.on("response", (r) =>
       console.log(new URL(r.url()).pathname, r.status()),
     );
@@ -57,9 +59,11 @@ try {
     );
     const response = await page.goto(url);
     assert.equal(response.status(), 200, "authorization page");
-    if (allow && !shared) {
-      await page.fill("[name=id]", "asha");
-      await page.fill("[name=password]", "veg123");
+    if (new URL(page.url()).pathname === "/signin") {
+      await page.fill("[name=username]", account.username);
+      await page.fill("[name=password]", account.password);
+      await page.click("form button");
+      await page.waitForURL((u) => u.pathname === "/authorize");
     }
     console.log("allow", allow);
     const callback = page.waitForResponse(
@@ -67,9 +71,7 @@ try {
         r.request().method() === "POST" &&
         new URL(r.url()).pathname === "/authorize",
     );
-    await page.click(
-      allow ? (shared ? "[value=share]" : "[value=allow]") : "[value=deny]",
-    );
+    await page.click(allow ? "[value=allow]" : "[value=deny]");
     const redirect = await callback;
     assert.equal(redirect.status(), 303);
     const dest = new URL(await redirect.headerValue("location"));
@@ -154,7 +156,7 @@ try {
       await receipt.waitFor({ timeout: 18000 });
       assert.match(await receipt.innerText(), /AI ASSISTANT/i);
       const other = await browser.newPage();
-      await other.goto(origin);
+      await register(other, origin);
       await other.locator(".card").first().waitFor();
       await other.getByRole("button", { name: "Orders", exact: true }).click();
       await other.getByText("No orders yet").waitFor();
@@ -171,6 +173,23 @@ try {
         "MCP to web, web to MCP, separate browser isolation and live delivery passed",
       );
     }
+
+    const revoked = await storefront.request.post(origin + "/revoke", {
+      headers: { Origin: origin },
+      form: {},
+    });
+    assert.ok(revoked.ok());
+    const rejected = await fetch(resource, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + access_token,
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }),
+    });
+    assert.equal(rejected.status, 401, "revoked OAuth grant");
+    console.log("OAuth revocation passed");
     console.log(
       "OAuth discovery, registration, denial, consent, PKCE and cart passed",
     );

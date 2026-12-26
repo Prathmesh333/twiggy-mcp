@@ -37,19 +37,12 @@ type Shop = {
   cart: Out<"view_cart">;
   orders: (Out<"track_order"> & { source: string })[];
   profile: Profile;
+  username?: string;
   links: string[];
 };
 type Kitchen = Out<"search_restaurants">["restaurants"][number];
 type Dish = Kitchen["match"];
 type Panel = "cart" | "orders" | "account" | "menu" | "link" | "";
-const cities = [
-  ["asha", "Bengaluru", "Veg · No peanut"],
-  ["raj", "Mumbai", "Jain"],
-  ["noor", "Delhi", "Eggetarian · No soy"],
-  ["sam", "Hyderabad", "Non-veg"],
-  ["kavi", "Chennai", "Veg · No dairy"],
-  ["dev", "Pune", "Non-veg · No shellfish"],
-];
 const pictures: Record<string, string[]> = {
   "South Indian": ["masala-dosa0", "masala-dosa1", "masala-dosa2"],
   "North Indian": ["paneer1", "indian-food0", "paneer0", "indian-food1"],
@@ -116,9 +109,7 @@ function App() {
     [quick, fast] = useState(false),
     [rating, top] = useState(false),
     [sort, orderBy] = useState("Recommended"),
-    [liked, like] = useState<string[]>(() =>
-      JSON.parse(localStorage.twiggyLikes || "[]"),
-    ),
+    [liked, like] = useState<string[]>(() => []),
     [saved, save] = useState(false),
     [busy, lock] = useState(false),
     [notice, say] = useState(""),
@@ -140,7 +131,7 @@ function App() {
         data = await api<Shop>("state");
       } catch (e) {
         if (initial && (e as Error).message === "EXPIRED") {
-          await api("start", { id: "asha" });
+          await api("start");
           data = await api<Shop>("state");
         } else throw e;
       }
@@ -156,10 +147,15 @@ function App() {
         open("orders");
       }
       last.current = newest?.order_id || "empty";
+      if (initial) like(JSON.parse(localStorage["twiggy:" + session] || "[]"));
       set(data);
       warn("");
       preview((q) => (q?.revision === data.cart.revision ? q : undefined));
     } catch (e) {
+      if ((e as Error).message === "EXPIRED" && session) {
+        location.reload();
+        return;
+      }
       warn(
         (e as Error).message === "EXPIRED"
           ? "Session expired. Reload to start again."
@@ -286,6 +282,12 @@ function App() {
       preview(undefined);
     });
   function controls(d: Dish) {
+    if (!state?.username)
+      return (
+        <a className="add" href="/signin">
+          Sign in
+        </a>
+      );
     const n = cart?.lines.find((l) => l.dish.id === d.id)?.quantity || 0;
     return n ? (
       <div className="step">
@@ -401,13 +403,19 @@ function App() {
             <ShoppingBag />
             Cart <b>{count}</b>
           </button>
-          <button
-            className="avatar"
-            aria-label="Account and preferences"
-            onClick={() => open("account")}
-          >
-            <UserRound />
-          </button>
+          {!state?.username ? (
+            <a className="sign" href="/signin">
+              Sign in
+            </a>
+          ) : (
+            <button
+              className="avatar"
+              aria-label="Account and preferences"
+              onClick={() => open("account")}
+            >
+              <UserRound />
+            </button>
+          )}
         </nav>
       </header>
       <main>
@@ -489,8 +497,12 @@ function App() {
             </h2>
             <button className="diet" onClick={() => open("account")}>
               <Leaf />
-              {state?.profile.diet} · {currency(state?.profile.budget || 500)}{" "}
-              limit
+              {state?.username
+                ? state.profile.diet +
+                  " · " +
+                  currency(state.profile.budget) +
+                  " limit"
+                : "Set preferences"}
             </button>
           </div>
           <div className="filters">
@@ -566,7 +578,8 @@ function App() {
                           ? liked.filter((id) => id !== r.id)
                           : [...liked, r.id];
                         like(next);
-                        localStorage.twiggyLikes = JSON.stringify(next);
+                        localStorage["twiggy:" + session] =
+                          JSON.stringify(next);
                       }}
                     >
                       <Heart fill={fav ? "#ed5826" : "none"} />
@@ -674,7 +687,7 @@ function App() {
                   Deliver to {city} · {cart?.eta_minutes} min
                 </p>
                 <h2>Total {currency(total)}</h2>
-                <p>Demo order only. No charge or actual delivery.</p>
+                <p>Simulated order. No charge or actual delivery.</p>
                 {quote && (
                   <p className="review">
                     {quote.second
@@ -690,7 +703,7 @@ function App() {
                   {quote
                     ? quote.second
                       ? "Confirm again"
-                      : "Place demo order"
+                      : "Place order"
                     : "Review order"}{" "}
                   · {currency(total)} <ArrowRight />
                 </button>
@@ -698,12 +711,13 @@ function App() {
             ))}
           {panel === "orders" && (
             <>
-              <p>Recent demo orders · Refreshes automatically</p>
+              <p>Recent orders · Refreshes automatically</p>
               {!state?.orders.length && (
                 <>
                   <h3>No orders yet</h3>
                   <p>
-                    Share this cart during assistant sign-in to see orders here.
+                    Sign into the same Twiggy account in your assistant to see
+                    orders here.
                   </p>
                   <button className="primary" onClick={() => open("link")}>
                     Connect an assistant
@@ -742,7 +756,7 @@ function App() {
                       className="cancel"
                       disabled={busy}
                       onClick={() => {
-                        if (confirm("Cancel this demo order?"))
+                        if (confirm("Cancel this order?"))
                           void run(async () => {
                             await api("cancel_order", { order_id: o.order_id });
                           });
@@ -755,61 +769,51 @@ function App() {
               ))}
             </>
           )}
-          {panel === "account" && (
-            <>
-              <h3>
-                {city} · {state?.profile.diet}
-              </h3>
-              <p>
-                Excluding{" "}
-                {state?.profile.allergens.join(", ") || "no listed allergens"} ·{" "}
-                {currency(state?.profile.budget || 500)} budget
-              </p>
-              <button className="primary" onClick={() => open("link")}>
-                <Link2 /> Assistants ({state?.links.length || 0})
-              </button>
-              <h3>Start a new demo</h3>
-              <p>
-                Switching starts a separate cart. Reconnect assistants to share
-                it.
-              </p>
-              {cities.map(([id, name, label]) => (
-                <button
-                  className="line profile"
-                  key={id}
-                  disabled={busy}
-                  onClick={() => {
-                    if (
-                      !confirm(
-                        "Start a separate demo? This browser will leave your current cart, orders and assistant links.",
-                      )
-                    )
-                      return;
-                    void run(async () => {
-                      await api("start", { id });
-                      location.reload();
-                    });
-                  }}
-                >
-                  <div>
-                    <h3>{name}</h3>
-                    {label}
-                  </div>
-                  <ChevronRight />
+          {panel === "account" &&
+            (state?.username ? (
+              <>
+                <h3>
+                  {state.username} · {city}
+                </h3>
+                <p>{state.profile.address}</p>
+                <p>
+                  {state.profile.diet} · {currency(state.profile.budget)} limit
+                </p>
+                <p>
+                  Excluded allergens:{" "}
+                  {state.profile.allergens.join(", ") || "None"}
+                </p>
+                <a href="/preferences">Edit delivery preferences</a>
+                <button className="primary" onClick={() => open("link")}>
+                  <Link2 /> Assistants ({state.links.length})
                 </button>
-              ))}
-            </>
-          )}
+                <form action="/signout" method="post">
+                  <button>Sign out</button>
+                </form>
+              </>
+            ) : (
+              <>
+                <h3>Sign in to Twiggy</h3>
+                <p>
+                  Choose your delivery city, diet, allergies and budget. Use one
+                  account on the web and in your assistant.
+                </p>
+                <a className="primary" href="/signin">
+                  Sign in
+                </a>
+                <a href="/signup">Create account</a>
+              </>
+            ))}
           {panel === "link" && (
             <>
               <h3>One cart for {city}</h3>
               {state?.links.map((h) => (
-                <p key={h}>✓ Linked during sign-in · {h}</p>
+                <p key={h}>✓ Authorized · {h}</p>
               ))}
               <p>
                 In ChatGPT or Claude, add a custom MCP connector with OAuth.
                 Already connected before the storefront launched? Reconnect once
-                in this browser.
+                with your account.
               </p>
               <code>{location.origin}/mcp</code>
               <button
@@ -823,13 +827,38 @@ function App() {
               >
                 Copy connector URL
               </button>
-              <h3>Choose “Share my {city} cart and orders”</h3>
+              <h3>Use the same Twiggy account</h3>
               <p>
-                Use the same browser profile when you authorize each assistant.
-                Open Orders to follow your delivery. Sessions expire after 24
-                hours.
+                Sign in and approve access in each assistant. Return to Orders
+                to follow deliveries. You can connect across devices.
               </p>
-              <a href="/connect">Demo logins & token setup →</a>
+              {state?.username && (
+                <p>
+                  <a href="/personal-token">
+                    Personal token for other MCP clients
+                  </a>
+                </p>
+              )}
+              {!state?.username ? (
+                <a className="primary" href="/signup">
+                  Create account
+                </a>
+              ) : (
+                !!state.links.length && (
+                  <form
+                    method="post"
+                    action="/revoke"
+                    onSubmit={(e) => {
+                      if (!confirm("Revoke all assistant connections?"))
+                        e.preventDefault();
+                    }}
+                  >
+                    <button className="cancel">
+                      Revoke all assistant access
+                    </button>
+                  </form>
+                )
+              )}
             </>
           )}
         </div>
