@@ -32,7 +32,7 @@ Keep tool approvals enabled, particularly for place_order and cancel_order. The 
 
 ## Live client checks
 
-**ChatGPT web passed.** A private OAuth plugin used the Asha demo profile. The request was to add the fastest spicy vegetarian dish under ₹300 without peanuts and within 30 minutes, preview it and wait. ChatGPT showed a regular Mysore Masala Dosa from Sweet Corner 85 at ₹272, 19 minutes and spice 4/5. It waited for a second message approving that basket. ChatGPT then showed Twiggy usage, a receipt ID and a tracked status of PLACED. This was one simulated order. No chat links, credentials or receipt IDs are published.
+**ChatGPT web passed.** A private OAuth plugin used the Asha demo profile. The request was to add the fastest spicy vegetarian dish under ₹300 without peanuts and within 30 minutes, preview it and wait. ChatGPT showed a regular Mysore Masala Dosa from Sweet Corner 85 at ₹272, 19 minutes and spice 4/5. It waited for a second message approving that basket. ChatGPT then showed Twiggy usage, a receipt ID and a tracked status of PLACED. A later read-only tracking request returned DELIVERED for the identical receipt ID. This was one simulated order. No chat links, credentials or receipt IDs are published.
 
 **Claude web pending.** Check Plugins → Add → Add custom connector. If the account has reached its connector limit, preserve existing connections until the account owner decides which to keep.
 
