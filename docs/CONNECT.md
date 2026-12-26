@@ -34,7 +34,7 @@ Keep tool approvals enabled, particularly for place_order and cancel_order. The 
 
 **ChatGPT web passed.** A private OAuth plugin used the Asha demo profile. The request was to add the fastest spicy vegetarian dish under ₹300 without peanuts and within 30 minutes, preview it and wait. ChatGPT showed a regular Mysore Masala Dosa from Sweet Corner 85 at ₹272, 19 minutes and spice 4/5. It waited for a second message approving that basket. ChatGPT then showed Twiggy usage, a receipt ID and a tracked status of PLACED. A later read-only tracking request returned DELIVERED for the identical receipt ID. This was one simulated order. No chat links, credentials or receipt IDs are published.
 
-**Claude web passed checkout.** The Asha demo in Bengaluru returned one regular Mysore Masala Dosa from Sweet Corner 85 for ₹272, spice 4/5, ETA 19 minutes. Claude showed the preview and waited for a separate yes. After approval it returned PLACED, then ACCEPTED with the same receipt and a ₹0 cart. If the client pauses after a menu lookup, check the ongoing conversation and cart before retrying an edit. The test account allowed one custom connector.
+**Claude web passed through delivery.** The Asha demo in Bengaluru returned one regular Mysore Masala Dosa from Sweet Corner 85 for ₹272, spice 4/5, ETA 19 minutes. Claude showed the preview and waited for a separate yes. After approval it returned PLACED, then ACCEPTED with the same receipt and a ₹0 cart. A final track_order call returned DELIVERED for that same receipt. If the client pauses after a menu lookup, check the ongoing conversation and cart before retrying an edit. The test account allowed one custom connector.
 
 ## Public deployment and verification
 
