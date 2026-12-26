@@ -4,7 +4,7 @@ Use **Streamable HTTP** at `https://twiggy-genie-mcp.shortlistd.workers.dev/mcp`
 
 ## Choose a client
 
-- **ChatGPT**. In a workspace that permits custom MCP apps, open app management and create a draft connection named Twiggy. Supply the endpoint above, choose OAuth and connect. Ask an administrator if custom apps or writes are unavailable. Test in draft before publishing to a workspace. [OpenAI setup and plan restrictions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+- **ChatGPT**. In the web app, open Plugins → Add → Add custom MCP server. Set the name to Twiggy, select Server URL and paste the endpoint above. Choose OAuth. Review the risk notice, then select Create as a plugin → Continue to Twiggy. Verify the return host is chatgpt.com. Sign in with a demo pair, allow access and open Twiggy → Try in chat. Menu names and availability can vary by account. [OpenAI setup and plan restrictions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 - **Claude**. In Connectors, add a custom connector with the name Twiggy and the remote URL above. Select Connect. Managed workspaces may require an owner to add it. Enable the connector for the conversation. [Anthropic setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 - **Other clients**. Use OAuth with dynamic registration and PKCE, or set the HTTP header `Authorization: Bearer <token>`. Obtain a token from the sign-in page or the README evaluator example. Never paste it into chat or put it in a URL. A client supporting only local stdio cannot connect directly.
 
@@ -30,6 +30,12 @@ Refresh the tool list after updating a connection. Search, menu, cart viewing an
 
 Keep tool approvals enabled, particularly for place_order and cancel_order. The server enforces five-minute, single-use, cart-bound confirmations. An external assistant controls the chat and can call both tools itself. The API cannot prove a human said yes. A production checkout should require independent approval on a trusted screen.
 
+## Live client checks
+
+**ChatGPT web passed.** A private OAuth plugin used the Asha demo profile. The request was to add the fastest spicy vegetarian dish under ₹300 without peanuts and within 30 minutes, preview it and wait. ChatGPT showed a regular Mysore Masala Dosa from Sweet Corner 85 at ₹272, 19 minutes and spice 4/5. It waited for a second message approving that basket. ChatGPT then showed Twiggy usage, a receipt ID and a tracked status of PLACED. This was one simulated order. No chat links, credentials or receipt IDs are published.
+
+**Claude web pending.** Check Plugins → Add → Add custom connector. If the account has reached its connector limit, preserve existing connections until the account owner decides which to keep.
+
 ## Public deployment and verification
 
 The Worker bundles a validated, description-free catalogue. A SQLite-backed Durable Object holds public demo templates. Separate objects hold each session's basket, quote and orders. A transaction serializes checkout. Order status is computed on read from placement time at 15, 30, 60 and 90 seconds. Cancellation is persisted. A storage alarm deletes session data after one day. OAuth metadata and grants use separate Cloudflare KV storage. See [Cloudflare authorization](https://developers.cloudflare.com/agents/model-context-protocol/protocol/authorization/).
@@ -42,7 +48,7 @@ To reproduce, use Node 24.22.1 or newer in the 24 series, Chrome, npm ci and the
 - npm run edge:race checks duplicate edits, conflicting retries and stale previews, then races four placements against one confirmation. The live run produced one simulated order and three rejections. The script cancels the order.
 - npm run edge:auth uses Chrome with an intercepted test callback and checks six accounts. No vendor account or live payment is involved.
 
-Verified on the public service with all eight tools, schema discovery, missing auth, allergy, diet, budget, isolation, invalid and replayed confirmations, cancellation, high-value approval and delivery. Browser checks covered registration, denial, consent, PKCE exchange, immediate refresh and a cart read using the renewed access token. All three public suites passed. The browser initially rejected consent submissions because the referrer policy removed the origin. Sending the origin alone fixed the form without disabling validation. Vendor account flows and refresh after natural access-token expiry remain unverified. The README's 40-intent model scores are separate local measurements.
+Verified on the public service with all eight tools, schema discovery, missing auth, allergy, diet, budget, isolation, invalid and replayed confirmations, cancellation, high-value approval and delivery. Browser checks covered registration, denial, consent, PKCE exchange, immediate refresh and a cart read using the renewed access token. All three public suites passed. The browser initially rejected consent submissions because the referrer policy removed the origin. Sending the origin alone fixed the form without disabling validation. Refresh after natural access-token expiry remains unverified. The README's 40-intent model scores are separate local measurements.
 
 ## Scope and next steps
 
