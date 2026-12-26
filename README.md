@@ -4,7 +4,7 @@
 
 Public Streamable HTTP endpoint `https://twiggy-genie-mcp.shortlistd.workers.dev/mcp`. Choose OAuth and try **asha / veg123**. No local AI server is required. Cloudflare runs the simulated commerce tools. Each login starts a fresh 24-hour session. The optional standalone Genie app runs locally.
 
-[ChatGPT web verified](docs/CONNECT.md#live-client-checks) with a live OAuth connection, basket preview, explicit approval and tracked simulated receipt.
+[ChatGPT and Claude web verified](docs/CONNECT.md#live-client-checks) with a live OAuth connection, basket preview, explicit approval and tracked simulated receipt.
 
 The public MCP Inspector suite passed all eight tools. Chrome passed OAuth consent and denial. The test client refreshed its token and read the cart. All six demo profiles passed city checks. Four simultaneous placements with one confirmation created exactly one simulated order. The 40-intent results below apply to local Genie.
 
