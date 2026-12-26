@@ -16,7 +16,8 @@
     "demo:qwen": "tsx qwen-demo.ts",
     "edge:build": "tsx edge/seed.ts && tsc -p edge",
     "edge:deploy": "npm run edge:build && wrangler deploy",
-    "edge:test": "node edge/inspect.mjs"
+    "edge:test": "node edge/inspect.mjs",
+    "edge:auth": "node edge/oauth.mjs && node edge/accounts.mjs"
   },
   "repository": {
     "type": "git",
@@ -30,6 +31,7 @@
   "homepage": "https://github.com/Prathmesh333/twiggy-mcp#readme",
   "type": "module",
   "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/fraunces": "^5.3.2",
     "@modelcontextprotocol/sdk": "^1.32.3",

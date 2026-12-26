@@ -13,7 +13,9 @@ import {
 import { Problem } from "../contracts.js";
 import catalogue from "./catalogue.json";
 
-interface Env {
+import { provider, demos } from "./connect.js";
+export interface Env {
+  OAUTH_KV: KVNamespace;
   USERS: DurableObjectNamespace<Diner>;
   ISSUE: RateLimit;
 }
@@ -31,18 +33,29 @@ const unauthorized = () =>
     headers: { "WWW-Authenticate": "Bearer" },
   });
 export default {
-  async fetch(req: Request, env: Env) {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext) {
     const { origin, pathname } = new URL(req.url);
-    if (req.method === "GET" && pathname === "/")
-      return Response.json({
-        service: "Twiggy simulated orders",
-        transport: "Streamable HTTP",
-        endpoint: origin + "/mcp",
-        token: "POST /api/eval/token",
-        guide: "https://github.com/Prathmesh333/twiggy-mcp",
-      });
-    if (!["/mcp", "/api/eval/token"].includes(pathname))
-      return new Response(null, { status: 404 });
+    if (pathname !== "/api/eval/token" && pathname !== "/mcp") {
+      if (
+        req.method === "POST" &&
+        !(
+          await env.ISSUE.limit({
+            key:
+              pathname + ":" + (req.headers.get("CF-Connecting-IP") ?? "local"),
+          })
+        ).success
+      )
+        return new Response(null, { status: 429 });
+      return provider.fetch(req, env, ctx);
+    }
+    if (
+      pathname === "/mcp" &&
+      !/^Bearer [\w-]{43}$/i.test(req.headers.get("Authorization") ?? "")
+    ) {
+      if (req.headers.has("Origin") && req.headers.get("Origin") !== origin)
+        return new Response(null, { status: 403 });
+      return provider.fetch(req, env, ctx);
+    }
     if (req.headers.has("Origin") && req.headers.get("Origin") !== origin)
       return new Response(null, { status: 403 });
     if (req.method !== "POST")
@@ -83,6 +96,17 @@ export default {
   },
 };
 export class Diner extends DurableObject<Env> {
+  async login(id: string, password: string) {
+    const saved = await this.ctx.storage.get<typeof demos>("demos-v1");
+    if (!saved) await this.ctx.storage.put("demos-v1", demos);
+    const row = (saved ?? demos).find(
+      (d) => d.id === id && d.password === password,
+    );
+    if (row) {
+      const { city, diet, budget, allergens } = row;
+      return { city, diet, budget, allergens };
+    }
+  }
   async init(profile: Profile) {
     const expires = Date.now() + ttl;
     await this.ctx.storage.put({
