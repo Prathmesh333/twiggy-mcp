@@ -13,7 +13,10 @@
     "eval:qwen": "tsx evaluate.mjs --qwen",
     "model": "node local-model.mjs",
     "ask": "node ask.mjs",
-    "demo:qwen": "tsx qwen-demo.ts"
+    "demo:qwen": "tsx qwen-demo.ts",
+    "edge:build": "tsx edge/seed.ts && tsc -p edge",
+    "edge:deploy": "npm run edge:build && wrangler deploy",
+    "edge:test": "node edge/inspect.mjs"
   },
   "repository": {
     "type": "git",
@@ -42,6 +45,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@modelcontextprotocol/inspector": "^2.21.0",
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
@@ -52,6 +57,7 @@
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
-    "vite": "^7.3.8"
+    "vite": "^7.3.8",
+    "wrangler": "^4.164.0"
   }
 }

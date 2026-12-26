@@ -4,3 +4,7 @@ node_modules/
 *.log
 dist/
 .pgdata/
+
+.wrangler/
+edge/catalogue.json
+.dev.vars*

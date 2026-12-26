@@ -1,0 +1,19 @@
+{
+  "name": "twiggy-genie-mcp",
+  "main": "edge/worker.ts",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "USERS", "class_name": "Diner" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Diner"] }],
+  "ratelimits": [
+    {
+      "name": "ISSUE",
+      "namespace_id": "1001",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
+}
