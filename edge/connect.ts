@@ -60,6 +60,14 @@ const escape = (s: string) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const origin = "https://twiggy-genie-mcp.shortlistd.workers.dev";
+export const browserToken = (req: Request) =>
+  req.headers
+    .get("Cookie")
+    ?.match(/(?:^|; *)__Host-twiggy=([a-zA-Z0-9_-]{43})(?:;|$)/)?.[1];
+export const sessionCookie = (token: string) =>
+  "__Host-twiggy=" +
+  token +
+  "; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=86400";
 function page(content: string, headers = new Headers()) {
   headers.set("Content-Type", "text/html; charset=utf-8");
   headers.set("Cache-Control", "no-store");
@@ -82,7 +90,7 @@ async function handle(req: Request, env: Bound) {
   const path = new URL(req.url).pathname,
     oauth = path === "/authorize",
     helpers = env.OAUTH_PROVIDER;
-  if (!oauth && path !== "/" && path !== "/api/demo/login")
+  if (!oauth && path !== "/connect" && path !== "/api/demo/login")
     return new Response(null, { status: 404 });
   if (req.method === "GET") {
     let info = `<h1>Connect your assistant</h1>Use this URL in your assistant’s remote MCP settings and select OAuth.<p><code>${origin}/mcp</code></p>For clients with custom headers, sign in below to get a bearer token.`,
@@ -95,14 +103,20 @@ async function handle(req: Request, env: Bound) {
       headers = tx.headers;
       info = `<h1>Allow demo orders?</h1>Client name (self-reported) <b>${escape(client.clientName)}</b><p>Return to <b>${escape(client.redirectHost)}</b></p>${client.redirectIsLoopback ? "Any local app may receive the code." : ""} Only allow a client you recognize. It can search, edit your cart, preview, place, track and cancel simulated orders.`;
       hidden = `<input type=hidden name=handle value="${escape(tx.handle)}">`;
+      const existing = browserToken(req);
+      const active =
+        existing &&
+        (await env.USERS.get(env.USERS.idFromName(digest(existing))).current());
+      if (active)
+        hidden += `<input type=hidden name=expected value="${digest(existing!).slice(0, 16)}"><button formnovalidate name=decision value=share>Share my ${active.city} cart and orders</button><small>Share this browser’s current demo with this assistant. Or sign in below to start a new cart in both.</small>`;
     }
     return page(
-      `${info}<p>Pick a public demo account. Every sign-in starts a separate 24-hour session. No payments or real deliveries.</p>${accounts}
+      `${info}<p>Pick a public demo account. New demo sessions last 24 hours. No payments or real deliveries.</p>${accounts}
  <form method=post action="${oauth ? "/authorize" : "/api/demo/login"}">${hidden}<label>Demo ID<input name=id autocomplete=off required></label><label>Demo password<input name=password autocomplete=off required></label><button name=decision value=allow>${oauth ? "Allow access" : "Get demo token"}</button>${oauth ? "<button formnovalidate name=decision value=deny>Decline</button>" : ""}</form><a href="https://github.com/Prathmesh333/twiggy-mcp">Setup guide on GitHub</a>`,
       headers,
     );
   }
-  if (req.method !== "POST" || path === "/")
+  if (req.method !== "POST" || path === "/connect")
     return new Response(null, { status: 405 });
   const json =
     req.headers.get("Content-Type")?.startsWith("application/json") && !oauth;
@@ -112,27 +126,29 @@ async function handle(req: Request, env: Bound) {
     ? await req.json<Record<string, string>>()
     : Object.fromEntries(await req.formData());
   const handle = String(body.handle);
-  if (oauth && body.decision !== "allow") {
+  if (oauth && body.decision !== "allow" && body.decision !== "share") {
     const { redirectTo, headers } = await helpers.denyConsent(req, handle);
     headers.set("Location", redirectTo);
     return new Response(null, { status: 303, headers });
   }
-  const row = await env.USERS.get(env.USERS.idFromName("public-demos")).login(
-    String(body.id),
-    String(body.password),
-  );
-  if (!row)
-    return new Response(
-      "Check the public demo ID and password and try again.",
-      { status: 401 },
-    );
-  const token = secret(),
-    key = digest(token);
+  const share = oauth && body.decision === "share";
+  const token = share ? browserToken(req) : secret();
+  if (!token) return new Response("Session expired", { status: 401 });
+  const key = digest(token),
+    diner = env.USERS.get(env.USERS.idFromName(key));
+  if (share && (body.expected !== key.slice(0, 16) || !(await diner.current())))
+    return new Response("Session changed. Start again.", { status: 409 });
+  const row = share
+    ? null
+    : await env.USERS.get(env.USERS.idFromName("public-demos")).login(
+        String(body.id),
+        String(body.password),
+      );
+  if (!share && !row)
+    return new Response("Check your demo ID and password.", { status: 401 });
   const approval = oauth ? await helpers.approveConsent(req, handle) : null;
-  await env.USERS.get(env.USERS.idFromName(key)).init({
-    ...base.parse(row),
-    address: "City centre",
-  } as Profile);
+  if (row)
+    await diner.init({ ...base.parse(row), address: "City centre" } as Profile);
   if (!approval)
     return json
       ? Response.json({ token }, { headers: { "Cache-Control": "no-store" } })
@@ -147,6 +163,8 @@ async function handle(req: Request, env: Bound) {
     props: { key },
     metadata: { demo: true },
   });
+  await diner.linked(new URL(request.redirectUri).hostname || "MCP");
+  headers.append("Set-Cookie", sessionCookie(token));
   headers.set("Location", redirectTo);
   return new Response(null, { status: 303, headers });
 }

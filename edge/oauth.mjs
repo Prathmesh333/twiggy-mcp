@@ -38,28 +38,44 @@ const url =
     state: "twiggy-check",
     scope: "mcp offline_access",
   });
+const shared = process.argv.includes("--share");
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
-  const page = await browser.newPage();
-  page.on("response", (r) =>
-    console.log(new URL(r.url()).pathname, r.status()),
-  );
-  await page.route(redirect_uri + "**", (r) =>
-    r.fulfill({ body: "done", contentType: "text/plain" }),
-  );
+  const context = await browser.newContext();
+  const storefront = await context.newPage();
+  if (shared) {
+    await storefront.goto(origin);
+    await storefront.locator(".card").first().waitFor();
+  }
   for (const allow of [false, true]) {
+    const page = await context.newPage();
+    page.on("response", (r) =>
+      console.log(new URL(r.url()).pathname, r.status()),
+    );
+    await page.route(redirect_uri + "**", (r) =>
+      r.fulfill({ body: "done", contentType: "text/plain" }),
+    );
     const response = await page.goto(url);
     assert.equal(response.status(), 200, "authorization page");
-    if (allow) {
+    if (allow && !shared) {
       await page.fill("[name=id]", "asha");
       await page.fill("[name=password]", "veg123");
     }
     console.log("allow", allow);
-    await page.click(allow ? "[value=allow]" : "[value=deny]");
-    await page.waitForURL(redirect_uri + "**", { timeout: 8000 }).catch(() => {
-      throw Error("Callback failed " + new URL(page.url()).pathname);
-    });
-    const params = new URL(page.url()).searchParams;
+    const callback = page.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" &&
+        new URL(r.url()).pathname === "/authorize",
+    );
+    await page.click(
+      allow ? (shared ? "[value=share]" : "[value=allow]") : "[value=deny]",
+    );
+    const redirect = await callback;
+    assert.equal(redirect.status(), 303);
+    const dest = new URL(await redirect.headerValue("location"));
+    assert.equal(dest.origin + dest.pathname, redirect_uri);
+    await page.close();
+    const params = dest.searchParams;
     assert.equal(params.get("state"), "twiggy-check");
     if (!allow) {
       assert.equal(params.get("error"), "access_denied");
@@ -92,22 +108,69 @@ try {
     const { access_token } = await refreshed.json();
     assert.ok(access_token);
     console.log("Refresh grant passed");
-    const tool = await fetch(resource, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json, text/event-stream",
-        Authorization: "Bearer " + access_token,
-      },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "tools/call",
-        params: { name: "view_cart", arguments: {} },
-      }),
-    });
-    assert.equal(tool.status, 200, "cart");
-    assert.equal((await tool.json()).result.structuredContent.data.total, 0);
+    async function call(name, args = {}) {
+      const tool = await fetch(resource, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json, text/event-stream",
+          Authorization: "Bearer " + access_token,
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name, arguments: args },
+        }),
+      });
+      assert.equal(tool.status, 200, "cart");
+      const result = (await tool.json()).result.structuredContent;
+      assert.equal(result.ok, true, result.error?.code);
+      return result.data;
+    }
+    assert.equal((await call("view_cart")).total, 0);
+    if (shared) {
+      const dish_id = "D2114";
+      await call("add_to_cart", { dish_id });
+      await storefront.locator(".bag").filter({ hasText: "1" }).click();
+      await storefront
+        .getByText(/Mysore Masala Dosa/)
+        .last()
+        .waitFor();
+      await storefront
+        .getByRole("button", { name: /Remove one Mysore/ })
+        .click();
+      await storefront.getByText("Your cart is empty").waitFor();
+      assert.equal((await call("view_cart")).total, 0);
+      await storefront
+        .getByRole("button", { name: "Close", exact: true })
+        .click();
+      await call("add_to_cart", { dish_id });
+      const { confirmation_id } = await call("preview_order");
+      const { order } = await call("place_order", { confirmation_id });
+      const receipt = storefront
+        .locator(".receipt")
+        .filter({ hasText: order.order_id });
+      await receipt.waitFor({ timeout: 18000 });
+      assert.match(await receipt.innerText(), /AI ASSISTANT/i);
+      const other = await browser.newPage();
+      await other.goto(origin);
+      await other.locator(".card").first().waitFor();
+      await other.getByRole("button", { name: "Orders", exact: true }).click();
+      await other.getByText("No orders yet").waitFor();
+      assert.equal(await other.getByText(order.order_id).count(), 0);
+      await other.close();
+      await receipt
+        .getByText("Delivered", { exact: true })
+        .waitFor({ timeout: 105000 });
+      assert.equal(
+        (await call("track_order", { order_id: order.order_id })).status,
+        "DELIVERED",
+      );
+      console.log(
+        "MCP to web, web to MCP, separate browser isolation and live delivery passed",
+      );
+    }
     console.log(
       "OAuth discovery, registration, denial, consent, PKCE and cart passed",
     );

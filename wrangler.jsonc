@@ -6,6 +6,7 @@
   "kv_namespaces": [
     { "binding": "OAUTH_KV", "id": "e193ba1ca12f4b75b2e3f1d3011a02bd" },
   ],
+  "assets": { "directory": "./dist/shop", "not_found_handling": "none" },
   "workers_dev": true,
   "preview_urls": false,
   "durable_objects": {
