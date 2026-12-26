@@ -26,20 +26,23 @@ On the Twiggy consent page verify the callback host before entering a public dem
 3. “Preview my order. Wait for my approval.” Check quantities, total, ETA and restaurant before saying yes. Check track_order. Try cancellation before 30 seconds.
 4. As Sam, build a basket above ₹2,000 within ₹3,500. The first approved placement returns SECOND_CONFIRMATION_REQUIRED. Display the total again and obtain a separate yes before submitting the new ID.
 
+Refresh the tool list after updating a connection. Search, menu, cart viewing and tracking are marked read-only. Cart edits, previews, placement and cancellation change state. A new preview invalidates the previous confirmation. These hints help clients decide when to prompt. They grant no permissions.
+
 Keep tool approvals enabled, particularly for place_order and cancel_order. The server enforces five-minute, single-use, cart-bound confirmations. An external assistant controls the chat and can call both tools itself. The API cannot prove a human said yes. A production checkout should require independent approval on a trusted screen.
 
 ## Public deployment and verification
 
 The Worker bundles a validated, description-free catalogue. A SQLite-backed Durable Object holds public demo templates. Separate objects hold each session's basket, quote and orders. A transaction serializes checkout. Order status is computed on read from placement time at 15, 30, 60 and 90 seconds. Cancellation is persisted. A storage alarm deletes session data after one day. OAuth metadata and grants use separate Cloudflare KV storage. See [Cloudflare authorization](https://developers.cloudflare.com/agents/model-context-protocol/protocol/authorization/).
 
-To reproduce, use Node 24.22.1 or newer in the 24 series, Chrome, npm ci and the original ZIP at DATASET_PATH. Authenticate Wrangler. For a fork, create your own OAUTH_KV namespace, update wrangler.jsonc, and replace the deployed origin in edge/connect.ts and the three edge test scripts. Review the target before deploying.
+To reproduce, use Node 24.22.1 or newer in the 24 series, Chrome, npm ci and the original ZIP at DATASET_PATH. Authenticate Wrangler. For a fork, create your own OAUTH_KV namespace, update wrangler.jsonc, and replace the deployed origin in edge/connect.ts and the edge test scripts. Review the target before deploying.
 
 - npm run edge:build validates the dataset and type-checks the Worker.
 - npm run edge:deploy rebuilds and publishes it. The generated catalogue stays out of Git.
 - npm run edge:test uses the official Inspector CLI against the public endpoint. Allow several minutes including the 91-second delivery wait. It creates simulated orders.
+- npm run edge:race checks duplicate edits, conflicting retries and stale previews, then races four placements against one confirmation. The live run produced one simulated order and three rejections. The script cancels the order.
 - npm run edge:auth uses Chrome with an intercepted test callback and checks six accounts. No vendor account or live payment is involved.
 
-Verified on the public service with all eight tools, schema discovery, missing auth, allergy, diet, budget, isolation, invalid and replayed confirmations, cancellation, high-value approval and delivery. Browser checks covered registration, denial, consent, PKCE exchange and an authenticated cart. Both suites passed. The browser initially rejected consent submissions because the referrer policy removed the origin. Sending the origin alone fixed the form without disabling validation. Vendor account flows and long-lived refresh remain unverified. The README's 40-intent model scores are separate local measurements.
+Verified on the public service with all eight tools, schema discovery, missing auth, allergy, diet, budget, isolation, invalid and replayed confirmations, cancellation, high-value approval and delivery. Browser checks covered registration, denial, consent, PKCE exchange, immediate refresh and a cart read using the renewed access token. All three public suites passed. The browser initially rejected consent submissions because the referrer policy removed the origin. Sending the origin alone fixed the form without disabling validation. Vendor account flows and refresh after natural access-token expiry remain unverified. The README's 40-intent model scores are separate local measurements.
 
 ## Scope and next steps
 
