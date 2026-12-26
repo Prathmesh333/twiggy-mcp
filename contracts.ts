@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { diet, dish, restaurant } from "./db.js";
+import { diet, dish, restaurant } from "./domain.js";
 export class Problem extends Error {
   constructor(
     public code: string,
